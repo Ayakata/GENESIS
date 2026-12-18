@@ -156,6 +156,18 @@
 - Независимый повтор совпадает по метрикам, снимкам и digest. Пороги
   и ограничения интерпретации описаны в `experiments/m04_structure/PROTOCOL.md`.
 
+## M05 Воспроизведение пространственной организации
+
+- Реактор применяет локальный закон массового действия, диффузию и обмен
+  с однородным резервуаром. Учёт покрывает импорт и экспорт вещества и энергии.
+- На трёх новых seed один начальный очаг даёт пятна, которые делятся
+  повторно. Проверка при трёх порогах концентрации требует связи по
+  перекрытию, устойчивости дочерних пятен и сходства формы и состава.
+- Сравниваются контроли без реакции и без начальной затравки.
+  Независимый повтор совпадает по метрикам, снимкам и дайджесту.
+- Пределы вывода и пороги наблюдения описаны в
+  `experiments/m05_replication/PROTOCOL.md`.
+
 ## Команды
 
 ```bash
@@ -172,6 +184,7 @@ python experiments/s01_history/reproduce.py --output runs/history-acceptance
 python experiments/s01_correctness/reproduce.py --output runs/correctness-acceptance
 python experiments/m03_reactor/reproduce.py --output runs/reactor-acceptance
 python experiments/m04_structure/reproduce.py --output runs/structure-acceptance
+python -m experiments.m05_replication.reproduce --output runs/replication-acceptance
 python -m experiments.s01_selection.reproduce --jobs 4 --output runs/selection
 python -m experiments.s01_selection.reproduce --replicate --jobs 4 --output runs/selection-replication
 ```

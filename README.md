@@ -119,6 +119,18 @@ Viewer требует Python с Tk и графическую сессию. Ст�
 контроле подача энергии прекращается после тика 1500. Критерии опыта,
 настройки и ограничения описаны в [протоколе M04](experiments/m04_structure/PROTOCOL.md).
 
+### Делящиеся пятна M05
+
+```powershell
+& .\.venv\Scripts\python.exe -m genesis reactor --config configs/dividing_spots.yaml --output runs/dividing-spots
+& .\.venv\Scripts\python.exe -m genesis view --run runs/dividing-spots
+& .\.venv\Scripts\python.exe -m experiments.m05_replication.reproduce --output runs/m05-check
+```
+
+Для наблюдения выберите слой «Компонент V». Протокол определяет рождение
+дочерних пятен по связности, времени жизни и сходству формы.
+[Протокол и контроли M05](experiments/m05_replication/PROTOCOL.md)
+
 ### Агентный стенд
 
 Каталог результата должен отсутствовать: защита от перезаписи опытов. Код возврата
