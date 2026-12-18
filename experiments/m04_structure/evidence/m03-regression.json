@@ -1,0 +1,248 @@
+{
+  "pairs": [
+    {
+      "boundary": "closed",
+      "exact_repeat": true,
+      "max_abs_energy_error": 9.094947017729282e-12,
+      "max_abs_matter_error": 8.640199666842818e-12,
+      "metrics": {
+        "component_totals": {
+          "A": 566.5797964762826,
+          "AB": 2011.961953855472,
+          "B": 523.2450564999699
+        },
+        "energy_error": 8.185452315956354e-12,
+        "field_energy": 1926.9221608493276,
+        "internal_energy": 3504.1791976028185,
+        "matter": {
+          "a": 2578.541750331755,
+          "b": 2535.207010355442
+        },
+        "matter_error": {
+          "a": 8.640199666842818e-12,
+          "b": 7.73070496506989e-12
+        },
+        "reaction_extents": {
+          "bind": 80.59625461665857,
+          "split": 80.47357080161723
+        },
+        "sink": 0.0,
+        "sink_total": 0.0,
+        "source": 0.0,
+        "source_total": 0.0,
+        "tick": 120,
+        "total_energy": 5431.101358452146
+      },
+      "scenario": "closed-2",
+      "seed": 2,
+      "snapshot_count": 13,
+      "state_digest": "569b6053af5fd01c6ebdb8dacc53cf16d9d70201cc0486de364e97cd97457038"
+    },
+    {
+      "boundary": "closed",
+      "exact_repeat": true,
+      "max_abs_energy_error": 8.185452315956354e-12,
+      "max_abs_matter_error": 8.185452315956354e-12,
+      "metrics": {
+        "component_totals": {
+          "A": 579.4361552536218,
+          "AB": 2042.4230064084225,
+          "B": 551.2481679454788
+        },
+        "energy_error": 8.185452315956354e-12,
+        "field_energy": 1953.7228208937456,
+        "internal_energy": 3581.591930889207,
+        "matter": {
+          "a": 2621.8591616620442,
+          "b": 2593.6711743539013
+        },
+        "matter_error": {
+          "a": 8.185452315956354e-12,
+          "b": 7.73070496506989e-12
+        },
+        "reaction_extents": {
+          "bind": 81.84854125860393,
+          "split": 81.69060271457577
+        },
+        "sink": 0.0,
+        "sink_total": 0.0,
+        "source": 0.0,
+        "source_total": 0.0,
+        "tick": 120,
+        "total_energy": 5535.314751782953
+      },
+      "scenario": "closed-42",
+      "seed": 42,
+      "snapshot_count": 13,
+      "state_digest": "359792d21ec51ee29048a2580f45842cbd59ab86207d871185e7f2a8794d2463"
+    },
+    {
+      "boundary": "closed",
+      "exact_repeat": true,
+      "max_abs_energy_error": 1.000444171950221e-11,
+      "max_abs_matter_error": 8.640199666842818e-12,
+      "metrics": {
+        "component_totals": {
+          "A": 590.408289565772,
+          "AB": 2026.1653325205048,
+          "B": 542.475705674947
+        },
+        "energy_error": 1.000444171950221e-11,
+        "field_energy": 1942.673973698376,
+        "internal_energy": 3564.2823942653254,
+        "matter": {
+          "a": 2616.573622086277,
+          "b": 2568.641038195452
+        },
+        "matter_error": {
+          "a": 8.640199666842818e-12,
+          "b": 8.185452315956354e-12
+        },
+        "reaction_extents": {
+          "bind": 81.20945190386847,
+          "split": 81.03982835902652
+        },
+        "sink": 0.0,
+        "sink_total": 0.0,
+        "source": 0.0,
+        "source_total": 0.0,
+        "tick": 120,
+        "total_energy": 5506.956367963701
+      },
+      "scenario": "closed-18446744073709551615",
+      "seed": 18446744073709551615,
+      "snapshot_count": 13,
+      "state_digest": "4f2743d1ae5c018c4f92b7a38226fb86e6ca8caa0f4b46eb2ea669bdaf1cfedc"
+    },
+    {
+      "boundary": "periodic",
+      "exact_repeat": true,
+      "max_abs_energy_error": 1.4551915228366852e-11,
+      "max_abs_matter_error": 1.000444171950221e-11,
+      "metrics": {
+        "component_totals": {
+          "A": 562.2905897258385,
+          "AB": 2016.251160605918,
+          "B": 518.9558497495259
+        },
+        "energy_error": -1.000444171950221e-11,
+        "field_energy": 3277.9162711369268,
+        "internal_energy": 3500.747832202466,
+        "matter": {
+          "a": 2578.5417503317562,
+          "b": 2535.207010355444
+        },
+        "matter_error": {
+          "a": 1.000444171950221e-11,
+          "b": 9.549694368615746e-12
+        },
+        "reaction_extents": {
+          "bind": 80.7627961816788,
+          "split": 80.64534851767664
+        },
+        "sink": 33.10931629298712,
+        "sink_total": 3260.4372551127367,
+        "source": 38.4,
+        "source_total": 4608.000000000002,
+        "tick": 120,
+        "total_energy": 6778.664103339393
+      },
+      "scenario": "periodic-2",
+      "seed": 2,
+      "snapshot_count": 13,
+      "state_digest": "75fda300ac3117978a449eded8f460c545d243ffff63a842183975012ab8707d"
+    },
+    {
+      "boundary": "periodic",
+      "exact_repeat": true,
+      "max_abs_energy_error": 1.4551915228366852e-11,
+      "max_abs_matter_error": 1.000444171950221e-11,
+      "metrics": {
+        "component_totals": {
+          "A": 574.2103775621756,
+          "AB": 2047.6487840998705,
+          "B": 546.0223902540331
+        },
+        "energy_error": -9.094947017729282e-12,
+        "field_energy": 3286.2666856866726,
+        "internal_energy": 3577.411308736053,
+        "matter": {
+          "a": 2621.859161662046,
+          "b": 2593.6711743539036
+        },
+        "matter_error": {
+          "a": 1.000444171950221e-11,
+          "b": 1.000444171950221e-11
+        },
+        "reaction_extents": {
+          "bind": 82.06658557789517,
+          "split": 81.89925827174896
+        },
+        "sink": 33.19326084688642,
+        "sink_total": 3279.6367573602106,
+        "source": 38.4,
+        "source_total": 4608.000000000002,
+        "tick": 120,
+        "total_energy": 6863.6779944227255
+      },
+      "scenario": "periodic-42",
+      "seed": 42,
+      "snapshot_count": 13,
+      "state_digest": "4f4ab9c4fdaed173a640c227a458a2193ebe9c3b087af730bc5fdd6938ed4ff5"
+    },
+    {
+      "boundary": "periodic",
+      "exact_repeat": true,
+      "max_abs_energy_error": 1.2732925824820995e-11,
+      "max_abs_matter_error": 1.000444171950221e-11,
+      "metrics": {
+        "component_totals": {
+          "A": 581.435440091162,
+          "AB": 2035.138181995116,
+          "B": 533.5028562003374
+        },
+        "energy_error": -9.094947017729282e-12,
+        "field_energy": 3285.1560364111374,
+        "internal_energy": 3557.1041146856387,
+        "matter": {
+          "a": 2616.573622086278,
+          "b": 2568.6410381954533
+        },
+        "matter_error": {
+          "a": 1.000444171950221e-11,
+          "b": 9.549694368615746e-12
+        },
+        "reaction_extents": {
+          "bind": 81.56942989699085,
+          "split": 81.39869800408854
+        },
+        "sink": 33.18201465552339,
+        "sink_total": 3272.6962168669074,
+        "source": 38.4,
+        "source_total": 4608.000000000002,
+        "tick": 120,
+        "total_energy": 6842.260151096776
+      },
+      "scenario": "periodic-18446744073709551615",
+      "seed": 18446744073709551615,
+      "snapshot_count": 13,
+      "state_digest": "32883d2d5add70f97d0a13bf284949589543a404731bc5c93b5a7df09c97c84d"
+    }
+  ],
+  "provenance": {
+    "backend": "numpy-cpu-float64",
+    "dependencies": {
+      "PyYAML": "6.0.3",
+      "numpy": "2.3.5"
+    },
+    "git_commit": "c6f864c8dcffe65b9967e9a02e5110750a3b3741",
+    "git_dirty": false,
+    "machine": "AMD64",
+    "package_version": "0.1.0",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.12.7 (tags/v3.12.7:0b05ead, Oct  1 2024, 03:06:41) [MSC v.1941 64 bit (AMD64)]",
+    "rng": "PCG64/SeedSequence.spawn-v1",
+    "source_sha256": "35ad1a7e6b8190bbb149685083f8aa623aa885d69a41c7e9305375d7ae66c6f4"
+  },
+  "status": "passed"
+}
