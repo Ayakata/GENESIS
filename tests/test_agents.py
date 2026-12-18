@@ -117,6 +117,23 @@ def test_cell_resource_is_shared_without_overconsumption():
     assert sim.agent_ledger.consumed == 2.0
 
 
+def test_full_efficiency_group_feeding_keeps_assimilation_loss_nonnegative():
+    config = Config(
+        seed=2,
+        world=WorldConfig(1, 1),
+        terrain=TerrainConfig(kind="uniform"),
+        agents=AgentConfig(initial_count=13, max_population=13, assimilation_efficiency=1),
+        evolution=EvolutionConfig(initial_mean=1, initial_std=0.05),
+        resource=ResourceConfig(initial_min=0.1, initial_max=0.1, source_rate=0, decay=0),
+    )
+    sim = SandboxSimulation(config)
+    flux = sim.step().agents
+    assert 0 < flux.assimilated <= flux.consumed == 0.1
+    assert sim.agent_ledger.assimilation_loss >= 0
+    metrics = measure_sandbox(sim.world, sim.agents, sim.agent_ledger, sim.evolution_ledger)
+    assert metrics["combined_balance_error"] == pytest.approx(0, abs=1e-12)
+
+
 def test_reproduction_transfers_energy_and_records_cost_and_parentage():
     agents = AgentConfig(
         initial_count=1,

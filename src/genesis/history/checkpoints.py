@@ -7,7 +7,8 @@ import json
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
+from zipfile import BadZipFile
 
 import numpy as np
 from numpy.lib.npyio import NpzFile
@@ -211,11 +212,17 @@ def write_checkpoint(path: Path, simulation: SandboxSimulation) -> dict[str, Any
     return metadata
 
 
-def _scalar(archive: NpzFile, name: str) -> Any:
+_Scalar = TypeVar("_Scalar", int, str)
+
+
+def _scalar(archive: NpzFile, name: str, kind: type[_Scalar]) -> _Scalar:
     value = archive[name]
     if value.shape != ():
         raise CheckpointError(f"checkpoint field {name} must be scalar")
-    return value.item()
+    item = value.item()
+    if not isinstance(item, kind) or isinstance(item, bool):
+        raise CheckpointError(f"checkpoint field {name} must be {kind.__name__}")
+    return item
 
 
 def _array(
@@ -239,7 +246,7 @@ def load_checkpoint(path: Path) -> LoadedCheckpoint:
         metadata = json.loads(metadata_raw)
     except CheckpointError:
         raise
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError) as exc:
         raise CheckpointError(f"cannot read checkpoint sidecar: {exc}") from exc
     if not isinstance(metadata, dict):
         raise CheckpointError("checkpoint sidecar must be a JSON object")
@@ -256,16 +263,20 @@ def load_checkpoint(path: Path) -> LoadedCheckpoint:
         raise CheckpointError("checkpoint SHA-256 mismatch")
 
     try:
-        with np.load(path, allow_pickle=False) as archive:
+        archive = np.load(path, allow_pickle=False)
+        if not isinstance(archive, NpzFile):
+            raise CheckpointError("checkpoint payload must be an NPZ archive")
+        with archive:
             if set(archive.files) != _EXPECTED_KEYS:
                 raise CheckpointError("checkpoint fields do not match schema")
-            if _scalar(archive, "checkpoint_schema_version") != genesis.CHECKPOINT_SCHEMA_VERSION:
+            checkpoint_version = _scalar(archive, "checkpoint_schema_version", int)
+            if checkpoint_version != genesis.CHECKPOINT_SCHEMA_VERSION:
                 raise CheckpointError("unsupported checkpoint payload schema version")
-            if _scalar(archive, "state_schema_version") != genesis.STATE_SCHEMA_VERSION:
+            if _scalar(archive, "state_schema_version", int) != genesis.STATE_SCHEMA_VERSION:
                 raise CheckpointError("unsupported checkpoint state schema version")
-            if _scalar(archive, "ruleset_version") != genesis.RULESET_VERSION:
+            if _scalar(archive, "ruleset_version", str) != genesis.RULESET_VERSION:
                 raise CheckpointError("checkpoint ruleset is incompatible")
-            config_yaml = str(_scalar(archive, "config_yaml"))
+            config_yaml = _scalar(archive, "config_yaml", str)
             config = parse_config(config_yaml)
             if metadata.get("config_sha256") != hashlib.sha256(config_yaml.encode()).hexdigest():
                 raise CheckpointError("checkpoint config digest mismatch")
@@ -279,7 +290,7 @@ def load_checkpoint(path: Path) -> LoadedCheckpoint:
             )
             resource = _array(archive, "resource", np.dtype(np.float64), shape)
             resource_ledger = _array(archive, "resource_ledger", np.dtype(np.float64), (5,))
-            tick = int(_scalar(archive, "tick"))
+            tick = _scalar(archive, "tick", int)
             world = WorldState(
                 conditions=conditions,
                 resource=resource,
@@ -290,7 +301,7 @@ def load_checkpoint(path: Path) -> LoadedCheckpoint:
                 transfer_in_total=float(resource_ledger[3]),
                 transfer_out_total=float(resource_ledger[4]),
             )
-            count = int(_scalar(archive, "agent_count"))
+            count = _scalar(archive, "agent_count", int)
             if not 0 <= count <= config.agents.max_population:
                 raise CheckpointError("checkpoint agent count exceeds configured capacity")
             agents = AgentState.empty(config.agents.max_population)
@@ -306,7 +317,7 @@ def load_checkpoint(path: Path) -> LoadedCheckpoint:
                 archive, "agent_genome", np.dtype(np.float64), (count, GENE_COUNT)
             )
             agents.count = count
-            agents.next_id = int(_scalar(archive, "agent_next_id"))
+            agents.next_id = _scalar(archive, "agent_next_id", int)
             ledger_values = _array(archive, "agent_ledger_float", np.dtype(np.float64), (9,))
             agent_ledger = AgentLedger(
                 initial_energy=float(ledger_values[0]),
@@ -318,25 +329,33 @@ def load_checkpoint(path: Path) -> LoadedCheckpoint:
                 reproduction_loss=float(ledger_values[6]),
                 death_recycled=float(ledger_values[7]),
                 death_loss=float(ledger_values[8]),
-                births=int(_scalar(archive, "agent_births")),
-                deaths=int(_scalar(archive, "agent_deaths")),
+                births=_scalar(archive, "agent_births", int),
+                deaths=_scalar(archive, "agent_deaths", int),
             )
             evolution_values = _array(archive, "evolution_ledger", np.dtype(np.int64), (3,))
             evolution_ledger = EvolutionLedger(*(int(value) for value in evolution_values))
             rng = RandomStreams.from_seed(config.seed)
             rng.environment.bit_generator.state = json.loads(
-                str(_scalar(archive, "rng_environment_json"))
+                _scalar(archive, "rng_environment_json", str)
             )
-            rng.agents.bit_generator.state = json.loads(str(_scalar(archive, "rng_agents_json")))
-            stored_digest = str(_scalar(archive, "state_digest"))
+            rng.agents.bit_generator.state = json.loads(_scalar(archive, "rng_agents_json", str))
+            stored_digest = _scalar(archive, "state_digest", str)
+        simulation = SandboxSimulation.restore(
+            config, world, agents, agent_ledger, evolution_ledger, rng
+        )
     except CheckpointError:
         raise
-    except (KeyError, OSError, TypeError, ValueError, json.JSONDecodeError) as exc:
+    except (
+        BadZipFile,
+        KeyError,
+        OSError,
+        OverflowError,
+        RuntimeError,
+        TypeError,
+        ValueError,
+    ) as exc:
         raise CheckpointError(f"invalid checkpoint payload: {exc}") from exc
 
-    simulation = SandboxSimulation.restore(
-        config, world, agents, agent_ledger, evolution_ledger, rng
-    )
     if metadata.get("tick") != world.tick:
         raise CheckpointError("checkpoint tick does not match sidecar")
     if metadata.get("state_digest") != stored_digest or simulation.digest() != stored_digest:

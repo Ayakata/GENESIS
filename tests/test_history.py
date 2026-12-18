@@ -1,3 +1,4 @@
+import hashlib
 import json
 from dataclasses import replace
 
@@ -5,8 +6,9 @@ import numpy as np
 import pytest
 
 from genesis.agents.metrics import measure_sandbox
+from genesis.agents.simulation import SandboxSimulation
 from genesis.config import AgentConfig, Config, RunConfig, TerrainConfig, WorldConfig
-from genesis.history.checkpoints import CheckpointError, load_checkpoint
+from genesis.history.checkpoints import CheckpointError, load_checkpoint, write_checkpoint
 from genesis.lab.runner import resume_artifact, run_artifact
 
 
@@ -129,3 +131,89 @@ def test_resume_rejects_scientific_config_change(tmp_path):
     changed = replace(loaded.config, seed=loaded.config.seed + 1)
     with pytest.raises(CheckpointError, match="run controls"):
         loaded.simulation(changed)
+
+
+@pytest.mark.parametrize(
+    ("field", "replacement", "message"),
+    [
+        ("tick", 1.5, "tick must be int"),
+        ("agent_births", True, "agent_births must be int"),
+        ("resource", [[0.0]], "resource must have dtype"),
+        ("agent_energy", [-1.0] * 12, "Invalid agent energy"),
+        ("rng_agents_json", "[]", "invalid checkpoint payload"),
+    ],
+)
+def test_invalid_checkpoint_payload_is_rejected_even_with_matching_hash(
+    tmp_path, field, replacement, message
+):
+    checkpoint = tmp_path / "snapshot.npz"
+    write_checkpoint(checkpoint, SandboxSimulation(history_config(steps=1, checkpoint_interval=0)))
+    with np.load(checkpoint, allow_pickle=False) as archive:
+        payload = dict(archive)
+    payload[field] = np.array(replacement)
+    np.savez_compressed(checkpoint, **payload)
+    sidecar = checkpoint.with_suffix(".json")
+    metadata = json.loads(sidecar.read_text())
+    metadata["file_sha256"] = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+    sidecar.write_text(json.dumps(metadata))
+    with pytest.raises(CheckpointError, match=message):
+        resume_artifact(checkpoint, tmp_path / "resume", steps=1)
+    assert not (tmp_path / "resume").exists()
+
+
+def test_final_artifact_failure_preserves_checkpoint_and_single_terminal_event(
+    tmp_path, monkeypatch
+):
+    def fail(*args):
+        raise OSError("injected final state write failure")
+
+    monkeypatch.setattr("genesis.lab.runner.write_sandbox_final_state", fail)
+    output = tmp_path / "failed"
+    with pytest.raises(OSError, match="injected"):
+        run_artifact(history_config(steps=2, checkpoint_interval=0), output)
+    manifest = json.loads((output / "manifest.json").read_text())
+    assert manifest["status"] == "failed"
+    assert manifest["end_tick"] == 2
+    terminal = [
+        event["type"]
+        for event in map(json.loads, (output / "events.jsonl").read_text().splitlines())
+        if event["type"] in ("run_completed", "run_failed")
+    ]
+    assert terminal == ["run_failed"]
+    assert len(manifest["checkpoints"]) == 1
+    checkpoint = output / manifest["checkpoints"][0]["path"]
+    assert load_checkpoint(checkpoint).world.tick == 2
+
+
+def test_checkpoint_rejects_plain_array_with_matching_hash(tmp_path):
+    checkpoint = tmp_path / "snapshot.npz"
+    metadata = write_checkpoint(
+        checkpoint, SandboxSimulation(history_config(steps=1, checkpoint_interval=0))
+    )
+    with checkpoint.open("wb") as stream:
+        np.save(stream, np.zeros(2), allow_pickle=False)
+    metadata["file_sha256"] = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+    checkpoint.with_suffix(".json").write_text(json.dumps(metadata))
+    with pytest.raises(CheckpointError, match="NPZ archive"):
+        load_checkpoint(checkpoint)
+
+
+def test_failed_tick_reports_last_committed_tick(tmp_path, monkeypatch):
+    original = SandboxSimulation.step
+
+    def fail_after_world_step(simulation):
+        if simulation.world.tick == 1:
+            simulation.environment.step()
+            raise RuntimeError("injected agent update failure")
+        return original(simulation)
+
+    monkeypatch.setattr(SandboxSimulation, "step", fail_after_world_step)
+    output = tmp_path / "failed"
+    with pytest.raises(RuntimeError, match="injected"):
+        run_artifact(history_config(steps=3, checkpoint_interval=1), output)
+    manifest = json.loads((output / "manifest.json").read_text())
+    assert manifest["status"] == "failed"
+    assert manifest["end_tick"] == 1
+    assert [entry["tick"] for entry in manifest["checkpoints"]] == [1]
+    last_event = json.loads((output / "events.jsonl").read_text().splitlines()[-1])
+    assert (last_event["type"], last_event["tick"]) == ("run_failed", 1)

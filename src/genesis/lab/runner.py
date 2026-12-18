@@ -65,12 +65,13 @@ def run_artifact(
     started = perf_counter()
     checkpoints: list[dict[str, Any]] = []
     start_tick = 0
-    sim: SandboxSimulation | None = None
+    last_tick = 0
     try:
         sim = SandboxSimulation(config) if simulation is None else simulation
         if sim.config != config:
             raise ValueError("simulation config does not match artifact config")
         start_tick = sim.world.tick
+        last_tick = start_tick
         LOG.info(
             "Started seed=%d shape=%s agents=%d steps=%d",
             config.seed,
@@ -108,6 +109,7 @@ def run_artifact(
             )
             for step_index in range(config.run.steps):
                 flux = sim.step()
+                last_tick = sim.world.tick
                 _event(
                     event_stream,
                     {
@@ -157,15 +159,6 @@ def run_artifact(
                         **checkpoint,
                     },
                 )
-            _event(
-                event_stream,
-                {
-                    "event_schema_version": genesis.EVENT_SCHEMA_VERSION,
-                    "type": "run_completed",
-                    "tick": sim.world.tick,
-                    "state_digest": sim.digest(),
-                },
-            )
         write_sandbox_final_state(
             output / "final_state.npz",
             sim.world,
@@ -194,6 +187,16 @@ def run_artifact(
             event_schema_version=genesis.EVENT_SCHEMA_VERSION,
         )
         write_json(output / "manifest.json", manifest)
+        with (output / "events.jsonl").open("a", encoding="utf-8") as event_stream:
+            _event(
+                event_stream,
+                {
+                    "event_schema_version": genesis.EVENT_SCHEMA_VERSION,
+                    "type": "run_completed",
+                    "tick": last_tick,
+                    "state_digest": summary["state_digest"],
+                },
+            )
         LOG.info(
             "Completed tick=%d balance_error=%.3g",
             sim.world.tick,
@@ -215,7 +218,7 @@ def run_artifact(
                     {
                         "event_schema_version": genesis.EVENT_SCHEMA_VERSION,
                         "type": "run_failed",
-                        "tick": sim.world.tick if sim is not None else start_tick,
+                        "tick": last_tick,
                         "error": f"{type(exc).__name__}: {exc}",
                     },
                 )
@@ -225,7 +228,7 @@ def run_artifact(
             status="failed",
             error=f"{type(exc).__name__}: {exc}",
             start_tick=start_tick,
-            end_tick=sim.world.tick if sim is not None else start_tick,
+            end_tick=last_tick,
             checkpoints=checkpoints,
             event_schema_version=genesis.EVENT_SCHEMA_VERSION,
         )

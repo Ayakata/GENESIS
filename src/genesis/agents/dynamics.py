@@ -144,7 +144,9 @@ def _feed(world: WorldState, population: AgentState, config: AgentConfig) -> tup
     assimilated_by_agent = per_agent * efficiency
     population.energy[:count] += assimilated_by_agent
     consumed = float(cell_consumed.sum(dtype=np.float64))
-    assimilated = float(assimilated_by_agent.sum(dtype=np.float64))
+    # Independent reductions may round in opposite directions at full efficiency.
+    # Bound the ledger total by the actual draw from the resource field.
+    assimilated = min(consumed, float(assimilated_by_agent.sum(dtype=np.float64)))
     world.transfer_out_total += consumed
     return consumed, assimilated
 

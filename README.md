@@ -96,6 +96,7 @@ NPZ открывается с `numpy.load(..., allow_pickle=False)`.
 - `experiments/s01_evolution/` — контроль наследования и мутационной вариативности.
 - `experiments/s01_headless/` — batch-детерминизм и базовая производительность.
 - `experiments/s01_history/` — эквивалентность непрерывного и split/resume запуска.
+- `experiments/s01_correctness/` — потиковая проверка баланса, наследования и продолжения.
 
 Если ZIP распакован без `.git`, восстановите историю из включённого `genesis.bundle`:
 `git clone genesis.bundle H:\dev\Genesis` (каталог назначения должен отсутствовать).
