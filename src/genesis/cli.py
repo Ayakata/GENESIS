@@ -63,6 +63,8 @@ def main(argv: list[str] | None = None) -> int:
     benchmark.add_argument("--steps", type=int, default=200)
     benchmark.add_argument("--warmup", type=int, default=20)
     benchmark.add_argument("--repeats", type=int, default=3)
+    viewer = sub.add_parser("view", help="open a saved experiment in the desktop viewer")
+    viewer.add_argument("--run", type=Path, required=True)
     args = parser.parse_args(argv)
     logging.basicConfig(level=args.log_level, format="%(levelname)s %(name)s: %(message)s")
     try:
@@ -112,6 +114,12 @@ def main(argv: list[str] | None = None) -> int:
                     allow_nan=False,
                 )
             )
+        elif args.command == "view":
+            try:
+                from genesis.viewer.window import launch
+            except ImportError as exc:
+                raise RuntimeError("Viewer requires Python with Tk support") from exc
+            launch(args.run)
         else:
             print(
                 json.dumps(
