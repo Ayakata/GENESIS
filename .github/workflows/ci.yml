@@ -21,3 +21,4 @@ jobs:
       - run: python -m build --no-isolation
       - run: python experiments/s01_environment/reproduce.py --output runs/ci
       - run: python experiments/s01_correctness/reproduce.py --output runs/ci-correctness
+      - run: python experiments/m03_reactor/reproduce.py --output runs/ci-reactor

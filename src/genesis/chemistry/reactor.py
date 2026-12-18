@@ -1,0 +1,169 @@
+"""Local, synchronous transport and composition-conserving transformations."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+
+import numpy as np
+
+from genesis.core.topology import FloatField, diffuse
+
+from . import RULESET, STATE_VERSION
+from .config import ReactorConfig
+
+
+@dataclass(frozen=True)
+class Rule:
+    reactants: tuple[tuple[int, int], ...]
+    products: tuple[tuple[int, int], ...]
+    rate: float
+    energy_delta: float
+
+
+@dataclass(frozen=True)
+class Flux:
+    source: float
+    sink: float
+    extents: tuple[float, ...]
+
+
+def _limit(available: FloatField, requested: FloatField) -> FloatField:
+    ratio = np.ones_like(available)
+    np.divide(available, requested, out=ratio, where=requested > available)
+    return ratio
+
+
+class Reactor:
+    def __init__(self, config: ReactorConfig):
+        self.config = config
+        shape = (config.height, config.width)
+        sequence = np.random.SeedSequence(config.seed)
+        streams = sequence.spawn(len(config.components) + 1)
+        self.energy = np.random.Generator(np.random.PCG64(streams[0])).uniform(
+            *config.energy_initial, size=shape
+        )
+        self.quantities = np.stack(
+            [
+                np.random.Generator(np.random.PCG64(stream)).uniform(*component.initial, size=shape)
+                for component, stream in zip(config.components, streams[1:], strict=True)
+            ]
+        )
+        self.active = np.ones(shape, dtype=np.bool_)
+        self.tick = 0
+        self.source = self.sink = 0.0
+        self.component_names = tuple(component.name for component in config.components)
+        self.basis = tuple(
+            sorted({name for component in config.components for name, _ in component.composition})
+        )
+        self.composition = np.array(
+            [
+                [dict(component.composition).get(name, 0) for component in config.components]
+                for name in self.basis
+            ],
+            dtype=np.int64,
+        )
+        self.internal_energy = np.array([component.energy for component in config.components])
+        indices = {name: index for index, name in enumerate(self.component_names)}
+        rules = []
+        for reaction in config.reactions:
+            reactants = tuple((indices[name], count) for name, count in reaction.reactants)
+            products = tuple((indices[name], count) for name, count in reaction.products)
+            required = sum(self.internal_energy[idx] * count for idx, count in reactants)
+            released = sum(self.internal_energy[idx] * count for idx, count in products)
+            rules.append(Rule(reactants, products, reaction.rate, float(released - required)))
+        self.rules = tuple(rules)
+        self.initial_matter = self.matter()
+        self.initial_energy = self.total_energy()
+
+    def matter(self) -> FloatField:
+        return np.asarray(self.composition @ self.quantities.sum(axis=(1, 2)), dtype=np.float64)
+
+    def total_energy(self) -> float:
+        return float(self.energy.sum() + self.internal_energy @ self.quantities.sum(axis=(1, 2)))
+
+    def _react(self) -> tuple[float, ...]:
+        proposals = []
+        requested = np.zeros_like(self.quantities)
+        energy_requested = np.zeros_like(self.energy)
+        for rule in self.rules:
+            extent = (
+                np.minimum.reduce(
+                    [self.quantities[index] / count for index, count in rule.reactants]
+                )
+                * rule.rate
+            )
+            proposals.append(extent)
+            for index, count in rule.reactants:
+                requested[index] += extent * count
+            if rule.energy_delta > 0:
+                energy_requested += extent * rule.energy_delta
+
+        material_limits = _limit(self.quantities, requested)
+        energy_limits = _limit(self.energy, energy_requested)
+        used = np.zeros_like(self.quantities)
+        generated = np.zeros_like(self.quantities)
+        energy_used = np.zeros_like(self.energy)
+        energy_generated = np.zeros_like(self.energy)
+        totals = []
+        for rule, extent in zip(self.rules, proposals, strict=True):
+            limits = [material_limits[index] for index, _ in rule.reactants]
+            if rule.energy_delta > 0:
+                limits.append(energy_limits)
+            extent *= np.minimum.reduce(limits)
+            totals.append(float(extent.sum()))
+            for index, count in rule.reactants:
+                used[index] += extent * count
+            for index, count in rule.products:
+                generated[index] += extent * count
+            if rule.energy_delta > 0:
+                energy_used += extent * rule.energy_delta
+            elif rule.energy_delta < 0:
+                energy_generated += extent * -rule.energy_delta
+
+        # A saturated shared budget may overshoot by a few ulps after summation.
+        self.quantities = _remainder(self.quantities, used) + generated
+        self.energy = _remainder(self.energy, energy_used) + energy_generated
+        return tuple(totals)
+
+    def step(self) -> Flux:
+        cfg = self.config
+        for idx, component in enumerate(cfg.components):
+            if component.diffusion:
+                self.quantities[idx] = diffuse(
+                    self.quantities[idx], self.active, component.diffusion, cfg.boundary
+                )
+        if cfg.energy_diffusion:
+            self.energy = diffuse(self.energy, self.active, cfg.energy_diffusion, cfg.boundary)
+        self.energy += cfg.energy_source
+        source = cfg.energy_source * self.energy.size
+        loss = self.energy * cfg.energy_decay
+        self.energy -= loss
+        sink = float(loss.sum())
+        extents = self._react() if self.rules else ()
+        if not np.isfinite(self.quantities).all() or not np.isfinite(self.energy).all():
+            raise RuntimeError("nonfinite reactor state")
+        self.tick += 1
+        self.source += source
+        self.sink += sink
+        return Flux(source, sink, extents)
+
+    def digest(self) -> str:
+        digest = hashlib.sha256(f"{RULESET}:{STATE_VERSION}:{self.tick}".encode())
+        digest.update(json.dumps(self.component_names).encode())
+        for values in (
+            self.quantities,
+            self.energy,
+            np.array([self.initial_energy, self.source, self.sink]),
+        ):
+            digest.update(str(values.shape).encode())
+            digest.update(values.astype("<f8", copy=False).tobytes())
+        return digest.hexdigest()
+
+
+def _remainder(available: FloatField, used: FloatField) -> FloatField:
+    remaining = available - used
+    if np.any(remaining < -64 * np.finfo(np.float64).eps * available):
+        raise RuntimeError("reaction exceeded local budget")
+    return np.maximum(remaining, 0)

@@ -88,17 +88,31 @@ class Viewer:
         left = tk.Frame(main, bg=PANEL)
         left.pack(side="left", fill="both", expand=True, padx=(0, 12))
         right = tk.Frame(main, bg=PANEL, width=318, padx=12, pady=9)
-        right.pack(side="right", fill="y")
+        self.agent_panel = right
+        self.chemistry_panel = tk.Frame(main, bg=PANEL, width=318, padx=12, pady=9)
+        self.chemistry_panel.pack_propagate(False)
+        self._label(self.chemistry_panel, "Цифровой реактор")
+        self.chemistry_details = tk.StringVar()
+        tk.Label(
+            self.chemistry_panel,
+            textvariable=self.chemistry_details,
+            bg=PANEL,
+            fg=TEXT,
+            justify="left",
+            anchor="nw",
+            wraplength=286,
+            pady=6,
+        ).pack(fill="both", expand=True)
         right.pack_propagate(False)
 
         layers = tk.Frame(left, bg=PANEL, padx=10, pady=8)
         layers.pack(fill="x")
         tk.Label(layers, text="Слой карты", bg=PANEL, fg=TEXT).pack(side="left", padx=(0, 8))
-        combo = ttk.Combobox(
+        self.layer_picker = ttk.Combobox(
             layers, textvariable=self.layer, values=tuple(LAYERS), state="readonly"
         )
-        combo.pack(side="left")
-        combo.bind("<<ComboboxSelected>>", self.change_layer)
+        self.layer_picker.pack(side="left")
+        self.layer_picker.bind("<<ComboboxSelected>>", self.change_layer)
         tk.Label(layers, textvariable=self.legend, bg=PANEL, fg=SUBTLE).pack(side="right")
         self.canvas = tk.Canvas(left, bg="#0b141e", highlightthickness=0, takefocus=True)
         self.canvas.pack(expand=True, fill="both")
@@ -221,6 +235,13 @@ class Viewer:
             self.root.after_cancel(self.scrub_job)
             self.scrub_job = None
         self.recording = recording
+        self.agent_panel.pack_forget()
+        self.chemistry_panel.pack_forget()
+        panel = self.chemistry_panel if recording.chemistry else self.agent_panel
+        panel.pack(side="right", fill="y")
+        self.layers = {name: name for name in frame.layers} if recording.chemistry else LAYERS
+        self.layer_picker.configure(values=tuple(self.layers))
+        self.layer.set(next(iter(self.layers)))
         self.identity = None
         self.search.set("")
         self.cell = None
@@ -252,7 +273,8 @@ class Viewer:
         self.next.state(["!disabled"] if index + 1 < count else ["disabled"])
         self.play.state(["!disabled"] if count > 1 else ["disabled"])
         self.position.set(
-            f"Тик {frame.tick}   •   снимок {index + 1} из {count}   •   агентов {frame.ids.size}"
+            f"Тик {frame.tick}   •   снимок {index + 1} из {count}"
+            + ("" if self.recording.chemistry else f"   •   агентов {frame.ids.size}")
             + ("   •   сохранён только один снимок" if count == 1 else "")
         )
         self.inspect()
@@ -315,11 +337,14 @@ class Viewer:
         self.view = Viewport.fit(
             self.canvas.winfo_width(), self.canvas.winfo_height(), columns, rows
         )
-        ppm, low, high = render(self.frame, LAYERS[self.layer.get()], self.view)
+        ppm, low, high = render(self.frame, self.layers[self.layer.get()], self.view)
         self.image = tk.PhotoImage(master=self.root, data=ppm, format="PPM")
         self.canvas.delete("all")
         self.canvas.create_image(self.view.left, self.view.top, image=self.image, anchor="nw")
-        self.legend.set(f"Мин. {low:.3g}    Макс. {high:.3g}    ● Агенты")
+        self.legend.set(
+            f"Мин. {low:.3g}    Макс. {high:.3g}"
+            + ("" if self.recording.chemistry else "    ● Агенты")
+        )
         if self.cell is not None:
             x, y = self.view.center(*self.cell)
             self.canvas.create_rectangle(x - 5, y - 5, x + 5, y + 5, outline=ACCENT, width=2)
@@ -372,6 +397,16 @@ class Viewer:
         frame, identity = self.frame, self.identity
         if frame is None:
             return
+        if self.recording.chemistry:
+            title = "Суммы по решётке"
+            if self.cell is not None:
+                x, y = self.cell
+                title = f"Клетка ({x}, {y})"
+                values = [f"{name}: {field[y, x]:.5g}" for name, field in frame.layers.items()]
+            else:
+                values = [f"{name}: {field.sum():.5g}" for name, field in frame.layers.items()]
+            self.chemistry_details.set("\n\n".join([title, "\n".join(values)]))
+            return
         self.genes.delete(*self.genes.get_children())
         self.lineage.delete(0, "end")
         self.lineage_ids = []
@@ -391,7 +426,7 @@ class Viewer:
                 self.details.set("Выберите клетку на карте или введите ID агента.")
             else:
                 x, y = self.cell
-                layer = frame.layers[LAYERS[self.layer.get()]]
+                layer = frame.layers[self.layers[self.layer.get()]]
                 self.details.set(f"Клетка ({x}, {y})   •   {self.layer.get()} {layer[y, x]:.4g}")
             return
         index = frame.agent_index(identity)

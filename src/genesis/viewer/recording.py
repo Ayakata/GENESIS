@@ -14,6 +14,8 @@ import numpy as np
 from numpy.lib.npyio import NpzFile
 from numpy.typing import NDArray
 
+from genesis.chemistry import ARTIFACT_VERSION as CHEMISTRY_ARTIFACT_VERSION
+from genesis.chemistry import STATE_VERSION as CHEMISTRY_STATE_VERSION
 from genesis.evolution.genome import GENE_NAMES
 
 LAYERS = ("resource", "elevation", "temperature", "humidity", "light")
@@ -92,23 +94,25 @@ class Recording:
         self.directory = directory.resolve(strict=True)
         try:
             manifest = json.loads(_member(self.directory, "manifest.json").read_text("utf-8"))
-            if not isinstance(manifest, dict) or manifest.get("artifact_schema_version") not in (
-                1,
-                2,
-                3,
-                4,
-            ):
+            if not isinstance(manifest, dict):
+                raise ValueError("Неподдерживаемая версия артефактов эксперимента")
+            self.chemistry = "chemistry_artifact_version" in manifest
+            if self.chemistry:
+                supported = manifest["chemistry_artifact_version"] == CHEMISTRY_ARTIFACT_VERSION
+            else:
+                supported = manifest.get("artifact_schema_version") in (1, 2, 3, 4)
+            if not supported:
                 raise ValueError("Неподдерживаемая версия артефактов эксперимента")
             self.status = str(manifest["status"])
             self.seed = int(manifest["config"]["seed"])
             self.resumed = "resumed_from" in manifest
             refs: dict[int, SnapshotRef] = {}
-            for entry in manifest.get("checkpoints", []):
+            for entry in manifest.get("snapshots" if self.chemistry else "checkpoints", []):
                 path = _member(self.directory, entry["path"])
                 tick = int(entry["tick"])
                 refs[tick] = SnapshotRef(tick, path, entry["file_sha256"])
             terminal = _member(self.directory, "final_state.npz")
-            if self.status == "completed" and terminal.is_file():
+            if not self.chemistry and self.status == "completed" and terminal.is_file():
                 tick = _tick(terminal)
                 refs.setdefault(tick, SnapshotRef(tick, terminal))
             if not refs:
@@ -118,7 +122,8 @@ class Recording:
             self.children: dict[int, list[tuple[int, int]]] = {}
             self.has_events = False
             # Absence of the journal is supported, including older artifact schemas.
-            self._load_lineage(_member(self.directory, "events.jsonl"))
+            if not self.chemistry:
+                self._load_lineage(_member(self.directory, "events.jsonl"))
         except (BadZipFile, KeyError, TypeError, AttributeError, EOFError) as exc:
             raise ValueError(f"Некорректная запись эксперимента: {exc}") from exc
 
@@ -149,7 +154,7 @@ class Recording:
                 if not isinstance(archive, NpzFile):
                     raise ValueError(f"Ожидался NPZ-снимок: {ref.path.name}")
                 with archive:
-                    frame = _frame(archive)
+                    frame = _chemistry_frame(archive) if self.chemistry else _frame(archive)
         except (BadZipFile, KeyError, TypeError, AttributeError, EOFError) as exc:
             raise ValueError(f"Некорректный снимок {ref.path.name}: {exc}") from exc
         if frame.tick != ref.tick:
@@ -170,6 +175,46 @@ class Recording:
         seen = {child for tick, child in self.children.get(identity, ()) if tick <= frame.tick}
         seen.update(frame.ids[frame.parents == identity].tolist())
         return sorted(seen)
+
+
+def _chemistry_frame(archive: NpzFile) -> Frame:
+    if archive["chemistry_state_version"].item() != CHEMISTRY_STATE_VERSION:
+        raise ValueError("Неподдерживаемая версия состояния реактора")
+    energy, quantities = archive["energy"], archive["quantities"]
+    names = archive["component_names"].tolist()
+    if (
+        energy.ndim != 2
+        or not all(energy.shape)
+        or not isinstance(names, list)
+        or not 1 <= len(names) <= 16
+        or not all(
+            isinstance(name, str) and name.isascii() and name.isidentifier() for name in names
+        )
+        or len(set(names)) != len(names)
+        or quantities.shape != (len(names), *energy.shape)
+        or any(
+            values.dtype != np.float64 or not np.isfinite(values).all() or (values < 0).any()
+            for values in (energy, quantities)
+        )
+    ):
+        raise ValueError("Некорректные поля реактора")
+    layers = {"Энергия": energy}
+    layers.update(
+        {f"Компонент {name}": field for name, field in zip(names, quantities, strict=True)}
+    )
+    return Frame(
+        int(archive["tick"].item()),
+        layers,
+        np.ones(energy.shape, dtype=np.bool_),
+        np.empty(0, dtype=np.int64),
+        np.empty(0, dtype=np.int64),
+        np.empty(0, dtype=np.int32),
+        np.empty(0, dtype=np.int32),
+        np.empty(0, dtype=np.float64),
+        np.empty(0, dtype=np.uint32),
+        None,
+        (),
+    )
 
 
 def _frame(archive: NpzFile) -> Frame:

@@ -133,6 +133,19 @@
   контрольные суммы артефактов. Графический тест выполняется с
   `GENESIS_VIEWER_SMOKE=1` в отдельной графической сессии Tk.
 
+## M03 Digital Chemistry v0.1
+
+- Реакции из YAML сохраняют каждый базовый компонент. Связывание и распад
+  проверяются на одноклеточном аналитическом примере.
+- Локальные реакции делят запас вещества и энергии, сохраняют неотрицательность
+  и используют продукты со следующего тика. Диффузия проверена на обоих типах
+  границ. Приток и потери энергии учитываются явно.
+- Шесть пар отдельных процессов с разным `PYTHONHASHSEED` дают одинаковые
+  метрики, digest и поля снимков. Проверка охватывает три seed, замкнутую
+  и открытую системы. Абсолютный остаток в опыте меньше `1e-8`.
+- Viewer показывает поле энергии и компоненты, переключает кадры и показывает
+  значения в клетке. Графический тест запускается с `GENESIS_VIEWER_SMOKE=1`.
+
 ## Команды
 
 ```bash
@@ -147,6 +160,7 @@ python experiments/s01_evolution/reproduce.py --output runs/evolution-acceptance
 python experiments/s01_headless/reproduce.py --output runs/headless-acceptance
 python experiments/s01_history/reproduce.py --output runs/history-acceptance
 python experiments/s01_correctness/reproduce.py --output runs/correctness-acceptance
+python experiments/m03_reactor/reproduce.py --output runs/reactor-acceptance
 python -m experiments.s01_selection.reproduce --jobs 4 --output runs/selection
 python -m experiments.s01_selection.reproduce --replicate --jobs 4 --output runs/selection-replication
 ```

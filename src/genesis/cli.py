@@ -65,6 +65,9 @@ def main(argv: list[str] | None = None) -> int:
     benchmark.add_argument("--repeats", type=int, default=3)
     viewer = sub.add_parser("view", help="open a saved experiment in the desktop viewer")
     viewer.add_argument("--run", type=Path, required=True)
+    reactor = sub.add_parser("reactor", help="run a configured digital chemistry experiment")
+    reactor.add_argument("--config", type=Path, required=True)
+    reactor.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     logging.basicConfig(level=args.log_level, format="%(levelname)s %(name)s: %(message)s")
     try:
@@ -120,6 +123,10 @@ def main(argv: list[str] | None = None) -> int:
             except ImportError as exc:
                 raise RuntimeError("Viewer requires Python with Tk support") from exc
             launch(args.run)
+        elif args.command == "reactor":
+            from genesis.lab.reactor import run_reactor
+
+            print(json.dumps(run_reactor(args.config, args.output), indent=2, allow_nan=False))
         else:
             print(
                 json.dumps(

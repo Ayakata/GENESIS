@@ -90,6 +90,22 @@ Viewer требует Python с Tk и графическую сессию. Ст�
 
 ## Артефакты запуска
 
+### Цифровой реактор M03
+
+Демо показывает образование и распад абстрактного связанного компонента `AB`.
+Запуск сохраняет кадры энергии и компонентов A, B и AB. В Viewer выберите
+слой, пролистайте снимки или щёлкните по клетке для просмотра значений.
+
+```powershell
+& .\.venv\Scripts\python.exe -m genesis reactor --config configs/digital_reactor.yaml --output runs/digital-reactor
+& .\.venv\Scripts\python.exe -m genesis view --run runs/digital-reactor
+```
+
+Формулы и учёт описаны в [ADR-0006](docs/decisions/0006-digital-reactor.md).
+Команда проверки — `python experiments/m03_reactor/reproduce.py --output runs/m03-check`.
+
+### Агентный стенд
+
 Каталог результата должен отсутствовать: защита от перезаписи опытов. Код возврата
 2 означает некорректный конфиг/путь; лог идёт в stderr, итоговый JSON — в stdout.
 В каталоге запуска: разрешённый YAML, manifest с версиями/seed/кодом,

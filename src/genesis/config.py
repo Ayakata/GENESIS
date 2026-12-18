@@ -240,14 +240,21 @@ def _decode(cls: type[T], raw: Any, path: str) -> T:
     return cls(**values)
 
 
-def parse_config(text: str) -> Config:
+def parse_yaml_mapping(text: str) -> dict[str, Any]:
     if len(text.encode("utf-8")) > 1_048_576:
         raise ConfigError("Config exceeds 1 MiB")
     try:
         raw = yaml.load(text, Loader=_Loader)
     except yaml.YAMLError as exc:
         raise ConfigError(f"Invalid YAML: {exc}") from exc
-    if not isinstance(raw, dict) or "schema_version" not in raw:
+    if not isinstance(raw, dict):
+        raise ConfigError("Config must be a mapping")
+    return raw
+
+
+def parse_config(text: str) -> Config:
+    raw = parse_yaml_mapping(text)
+    if "schema_version" not in raw:
         raise ConfigError("Explicit schema_version is required")
     return _decode(Config, raw, "config")
 
