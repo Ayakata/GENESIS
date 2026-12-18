@@ -1,0 +1,57 @@
+chemistry_config_version: 1
+seed: 2
+world:
+  width: 64
+  height: 40
+  boundary: closed
+run:
+  steps: 120
+  snapshot_interval: 10
+energy:
+  initial:
+  - 0.0
+  - 0.25
+  diffusion: 0.18
+  source: 0.0
+  decay: 0.0
+components:
+  A:
+    composition:
+      a: 1
+    energy: 1.0
+    diffusion: 0.16
+    initial:
+    - 0.0
+    - 2.0
+  B:
+    composition:
+      b: 1
+    energy: 1.0
+    diffusion: 0.09
+    initial:
+    - 0.0
+    - 2.0
+  AB:
+    composition:
+      a: 1
+      b: 1
+    energy: 1.2
+    diffusion: 0.02
+    initial:
+    - 0.0
+    - 0.0
+reactions:
+  bind:
+    reactants:
+      A: 1
+      B: 1
+    products:
+      AB: 1
+    rate: 0.16
+  split:
+    reactants:
+      AB: 1
+    products:
+      A: 1
+      B: 1
+    rate: 0.04
