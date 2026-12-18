@@ -29,9 +29,9 @@ from genesis.history.artifacts import provenance, write_json
 from .analysis import Cohort, body_shift, paired_effect
 
 SEEDS = tuple(range(81001, 81017))
+REPLICATION_SEEDS = tuple(range(82001, 82017))
 ENDPOINT = 6
 MIN_COHORT = 30
-REPLAY_CASE = ("low", "mutation", SEEDS[0])
 
 
 def templates() -> dict[tuple[str, str], Config]:
@@ -139,9 +139,9 @@ def run(config: Config) -> dict:
     }
 
 
-def summarize(results: dict) -> tuple[dict, list[str]]:
+def summarize(results: dict, seeds: tuple[int, ...]) -> tuple[dict, list[str]]:
     problems = []
-    for seed in SEEDS:
+    for seed in seeds:
         rows = [row for (env, mode, key), row in results.items() if key == seed]
         if len({row["founders_digest"] for row in rows}) != 1:
             problems.append(f"seed {seed}: treatments started from different founders")
@@ -164,14 +164,14 @@ def summarize(results: dict) -> tuple[dict, list[str]]:
             differences = [
                 results["low", mode, seed]["body_size"][metric]
                 - results["high", mode, seed]["body_size"][metric]
-                for seed in SEEDS
+                for seed in seeds
             ]
             statistics[mode][metric] = {
                 **paired_effect(differences),
                 "low_minus_high_by_seed": differences,
             }
         statistics[mode]["within_environment_change"] = {
-            env: paired_effect([results[env, mode, seed]["body_size"]["change"] for seed in SEEDS])
+            env: paired_effect([results[env, mode, seed]["body_size"]["change"] for seed in seeds])
             for env in ("low", "high")
         }
     statistics["mutation_minus_control_change_contrast"] = paired_effect(
@@ -187,10 +187,24 @@ def summarize(results: dict) -> tuple[dict, list[str]]:
     return statistics, problems
 
 
+def supports_replication(statistics: dict, results: dict, seeds: tuple[int, ...]) -> bool:
+    for mode in ("mutation", "control"):
+        for env in ("low", "high"):
+            effect = statistics[mode]["within_environment_change"][env]
+            parents = [
+                results[env, mode, seed]["body_size"]["differential_parent_contribution"]
+                for seed in seeds
+            ]
+            if effect["p_value"] >= 0.05 or effect["median"] >= 0 or np.median(parents) >= 0:
+                return False
+    return True
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--jobs", type=int, choices=range(1, 9), default=1)
+    parser.add_argument("--replicate", action="store_true", help="run the independent replication")
     args = parser.parse_args()
     output = args.output
     output.mkdir(parents=True, exist_ok=False)
@@ -200,19 +214,23 @@ def main() -> int:
         (output / "configs" / f"{env}-{mode}.yaml").write_text(
             dump_config(config), encoding="utf-8"
         )
-    keys = [(env, mode, seed) for env, mode in scenarios for seed in SEEDS]
+    seeds = REPLICATION_SEEDS if args.replicate else SEEDS
+    keys = [(env, mode, seed) for env, mode in scenarios for seed in seeds]
     configs = [replace(scenarios[env, mode], seed=seed) for env, mode, seed in keys]
     if args.jobs == 1:
         results = dict(zip(keys, map(run, configs), strict=True))
     else:
         with ProcessPoolExecutor(max_workers=args.jobs, mp_context=get_context("spawn")) as workers:
             results = dict(zip(keys, workers.map(run, configs), strict=True))
-    statistics, problems = summarize(results)
-    repeat = run(configs[keys.index(REPLAY_CASE)]) == results[REPLAY_CASE]
+    statistics, problems = summarize(results, seeds)
+    replay_case = ("low", "mutation", seeds[0])
+    repeat = run(configs[keys.index(replay_case)]) == results[replay_case]
     if not repeat:
         problems.append("exact repeat differs")
     supported = False
-    if not problems:
+    if not problems and args.replicate:
+        supported = supports_replication(statistics, results, seeds)
+    elif not problems:
         primary = statistics["mutation"]["change"]
         control = statistics["control"]["change"]
         parents = statistics["mutation"]["differential_parent_contribution"]
@@ -226,11 +244,15 @@ def main() -> int:
         "status": "invalid" if problems else "supported" if supported else "inconclusive",
         "provenance": provenance(),
         "design": {
-            "seeds": SEEDS,
+            "seeds": seeds,
             "steps": configs[0].run.steps,
             "endpoint_generation": ENDPOINT,
             "minimum_birth_cohort": MIN_COHORT,
-            "primary": "body_size, change from founders to G6, low minus high, mutation enabled",
+            "primary": (
+                "body_size decline from founders to G6 in each environment and mutation mode"
+                if args.replicate
+                else "body_size, change from founders to G6, low minus high, mutation enabled"
+            ),
         },
         "exact_repeat": repeat,
         "problems": problems,
