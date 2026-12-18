@@ -20,6 +20,7 @@ class Rule:
     products: tuple[tuple[int, int], ...]
     rate: float
     energy_delta: float
+    mass_action: bool
 
 
 @dataclass(frozen=True)
@@ -54,7 +55,7 @@ class Reactor:
             if component.initial_region is not None:
                 region = component.initial_region.slices
                 initial = field[region].copy()
-                field.fill(0)
+                field.fill(component.outside)
                 field[region] = initial
         self.source_slice = (
             config.energy_source_region.slices
@@ -83,10 +84,20 @@ class Reactor:
             products = tuple((indices[name], count) for name, count in reaction.products)
             required = sum(self.internal_energy[idx] * count for idx, count in reactants)
             released = sum(self.internal_energy[idx] * count for idx, count in products)
-            rules.append(Rule(reactants, products, reaction.rate, float(released - required)))
+            rules.append(
+                Rule(
+                    reactants,
+                    products,
+                    reaction.rate,
+                    float(released - required),
+                    reaction.mass_action,
+                )
+            )
         self.rules = tuple(rules)
         self.initial_matter = self.matter()
         self.initial_energy = self.total_energy()
+        self.added = np.zeros(len(config.components), dtype=np.float64)
+        self.removed = np.zeros_like(self.added)
 
     def matter(self) -> FloatField:
         return np.asarray(self.composition @ self.quantities.sum(axis=(1, 2)), dtype=np.float64)
@@ -99,12 +110,16 @@ class Reactor:
         requested = np.zeros_like(self.quantities)
         energy_requested = np.zeros_like(self.energy)
         for rule in self.rules:
-            extent = (
-                np.minimum.reduce(
-                    [self.quantities[index] / count for index, count in rule.reactants]
-                )
-                * rule.rate
+            capacity = np.minimum.reduce(
+                [self.quantities[index] / count for index, count in rule.reactants]
             )
+            if rule.mass_action:
+                extent = np.full_like(capacity, rule.rate)
+                for index, count in rule.reactants:
+                    extent *= self.quantities[index] ** count
+                extent = np.minimum(extent, capacity)
+            else:
+                extent = capacity * rule.rate
             proposals.append(extent)
             for index, count in rule.reactants:
                 requested[index] += extent * count
@@ -145,6 +160,12 @@ class Reactor:
                 self.quantities[idx] = diffuse(
                     self.quantities[idx], self.active, component.diffusion, cfg.boundary
                 )
+            if component.reservoir_rate:
+                field = self.quantities[idx]
+                delta = component.reservoir_rate * (component.reservoir_target - field)
+                self.added[idx] += float(np.maximum(delta, 0).sum())
+                self.removed[idx] += float(np.maximum(-delta, 0).sum())
+                field += delta
         if cfg.energy_diffusion:
             self.energy = diffuse(self.energy, self.active, cfg.energy_diffusion, cfg.boundary)
         source = 0.0
@@ -175,6 +196,9 @@ class Reactor:
         ):
             digest.update(str(values.shape).encode())
             digest.update(values.astype("<f8", copy=False).tobytes())
+        if self.config.chemistry_config_version >= 3:
+            digest.update(self.added.astype("<f8", copy=False).tobytes())
+            digest.update(self.removed.astype("<f8", copy=False).tobytes())
         return digest.hexdigest()
 
 

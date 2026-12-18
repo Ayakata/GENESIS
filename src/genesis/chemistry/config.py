@@ -9,7 +9,7 @@ from typing import Any
 
 from genesis.config import ConfigError, parse_yaml_mapping
 
-from . import CONFIG_VERSION, RULESET, SPATIAL_RULESET
+from . import CONFIG_VERSION, RESERVOIR_RULESET, RULESET, SPATIAL_RULESET
 
 
 @dataclass(frozen=True)
@@ -32,6 +32,9 @@ class Component:
     diffusion: float
     initial: tuple[float, float]
     initial_region: Region | None = None
+    outside: float = 0.0
+    reservoir_target: float = 0.0
+    reservoir_rate: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -40,6 +43,7 @@ class Reaction:
     reactants: tuple[tuple[str, int], ...]
     products: tuple[tuple[str, int], ...]
     rate: float
+    mass_action: bool = False
 
 
 @dataclass(frozen=True)
@@ -62,7 +66,7 @@ class ReactorConfig:
 
     @property
     def ruleset(self) -> str:
-        return RULESET if self.chemistry_config_version == 1 else SPATIAL_RULESET
+        return (RULESET, SPATIAL_RULESET, RESERVOIR_RULESET)[self.chemistry_config_version - 1]
 
 
 def _object(raw: object, keys: str, label: str, optional: str = "") -> dict[str, Any]:
@@ -124,8 +128,12 @@ def _region(raw: object, width: int, height: int, label: str) -> Region:
 
 
 def _component(name: str, raw: object, version: int, width: int, height: int) -> Component:
-    row = _object(
-        raw, "composition energy diffusion initial", name, "initial_region" if version >= 2 else ""
+    optional = ("", "initial_region", "initial_region outside reservoir")[version - 1]
+    row = _object(raw, "composition energy diffusion initial", name, optional)
+    if "outside" in row and "initial_region" not in row:
+        raise ConfigError(f"{name}.outside requires initial_region")
+    reservoir = (
+        _object(row["reservoir"], "target rate", f"{name}.reservoir") if "reservoir" in row else {}
     )
     return Component(
         name,
@@ -136,16 +144,26 @@ def _component(name: str, raw: object, version: int, width: int, height: int) ->
         _region(row["initial_region"], width, height, f"{name}.initial_region")
         if "initial_region" in row
         else None,
+        _number(row.get("outside", 0), 1_000.0, f"{name}.outside"),
+        _number(reservoir.get("target", 0), 1_000.0, f"{name}.reservoir.target"),
+        _number(reservoir.get("rate", 0), 1.0, f"{name}.reservoir.rate"),
     )
 
 
-def _reaction(name: str, raw: object) -> Reaction:
-    row = _object(raw, "reactants products rate", name)
+def _reaction(name: str, raw: object, version: int) -> Reaction:
+    row = _object(raw, "reactants products rate", name, "kinetics" if version >= 3 else "")
+    kinetics = row.get("kinetics", "fraction")
+    if kinetics not in ("fraction", "mass_action"):
+        raise ConfigError(f"{name}.kinetics must be fraction or mass_action")
+    terms = _terms(row["reactants"], name)
+    if kinetics == "mass_action" and sum(count for _, count in terms) > 4:
+        raise ConfigError(f"{name} mass-action order must be at most four")
     return Reaction(
         name,
-        _terms(row["reactants"], name),
+        terms,
         _terms(row["products"], name),
         _number(row["rate"], 1.0, f"{name}.rate"),
+        kinetics == "mass_action",
     )
 
 
@@ -192,7 +210,7 @@ def parse_reactor_config(text: str) -> ReactorConfig:
         for name, row in _named_rows(root["components"], "components", 16).items()
     }
     reactions = tuple(
-        _reaction(name, row)
+        _reaction(name, row, version)
         for name, row in _named_rows(root["reactions"], "reactions", 32, empty=True).items()
     )
     if width * height * (len(components) + len(reactions)) > 2_000_000:

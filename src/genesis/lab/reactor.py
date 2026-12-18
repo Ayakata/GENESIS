@@ -22,16 +22,24 @@ RELATIVE_TOLERANCE = 1e-10
 
 def measure(reactor: Reactor, flux: Flux) -> dict[str, Any]:
     matter = reactor.matter()
-    matter_error = matter - reactor.initial_matter
-    expected_energy = reactor.initial_energy + reactor.source - reactor.sink
+    added = reactor.composition @ reactor.added
+    removed = reactor.composition @ reactor.removed
+    matter_error = matter - (reactor.initial_matter + added - removed)
+    imported_energy = float(reactor.internal_energy @ reactor.added)
+    exported_energy = float(reactor.internal_energy @ reactor.removed)
+    expected_energy = (
+        reactor.initial_energy + reactor.source + imported_energy - reactor.sink - exported_energy
+    )
     energy = reactor.total_energy()
     error = energy - expected_energy
-    if np.any(np.abs(matter_error) > RELATIVE_TOLERANCE * np.maximum(1, reactor.initial_matter)):
+    if np.any(
+        np.abs(matter_error) > RELATIVE_TOLERANCE * np.maximum(1, reactor.initial_matter + added)
+    ):
         raise RuntimeError(f"matter balance failed at tick {reactor.tick}")
-    budget = max(1.0, reactor.initial_energy + reactor.source)
+    budget = max(1.0, reactor.initial_energy + reactor.source + imported_energy)
     if abs(error) > RELATIVE_TOLERANCE * budget:
         raise RuntimeError(f"energy balance failed at tick {reactor.tick}")
-    return {
+    result = {
         "tick": reactor.tick,
         "matter": dict(zip(reactor.basis, matter.tolist(), strict=True)),
         "matter_error": dict(zip(reactor.basis, matter_error.tolist(), strict=True)),
@@ -50,6 +58,14 @@ def measure(reactor: Reactor, flux: Flux) -> dict[str, Any]:
             zip((rule.name for rule in reactor.config.reactions), flux.extents, strict=True)
         ),
     }
+    if reactor.config.chemistry_config_version >= 3:
+        result.update(
+            matter_import=dict(zip(reactor.basis, added.tolist(), strict=True)),
+            matter_export=dict(zip(reactor.basis, removed.tolist(), strict=True)),
+            imported_internal_energy=imported_energy,
+            exported_internal_energy=exported_energy,
+        )
+    return result
 
 
 def _snapshot(output: Path, reactor: Reactor) -> dict[str, str | int]:

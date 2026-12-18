@@ -102,6 +102,26 @@ def test_external_energy_is_reported():
     assert reactor.total_energy() == reactor.initial_energy + flux.source - flux.sink
 
 
+def test_mass_action_reservoir_reports_import_and_export():
+    from genesis.lab.reactor import measure
+
+    raw = reactor_config()
+    raw["chemistry_config_version"] = 3
+    raw["components"]["A"]["reservoir"] = {"rate": 0.5, "target": 2}
+    raw["components"]["B"]["reservoir"] = {"rate": 0.5, "target": 0}
+    raw["reactions"] = {
+        "bind": {**raw["reactions"]["bind"], "kinetics": "mass_action", "rate": 0.25}
+    }
+    reactor = simulation(raw)
+    flux = reactor.step()
+    assert flux.extents == (0.1875,)
+    metrics = measure(reactor, flux)
+    assert metrics["matter_import"] == {"a": 0.5, "b": 0}
+    assert metrics["matter_export"] == {"a": 0, "b": 0.5}
+    assert metrics["matter_error"] == {"a": 0, "b": 0}
+    assert metrics["energy_error"] == 0
+
+
 def test_spatial_initialization_and_source_cutoff_are_local():
     raw = reactor_config()
     raw["chemistry_config_version"] = 2
