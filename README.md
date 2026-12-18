@@ -78,7 +78,7 @@ NPZ открывается с `numpy.load(..., allow_pickle=False)`.
 
 Это проверочный запуск среды и временных готовых агентов с наследуемыми признаками.
 Он подтверждает механику наследования, но не адаптацию или возникновение жизни.
-Объединяющая проверка корректности и проверка отбора ещё не реализованы (S01-7—S01-8).
+Результаты проверки корректности и опыта по отбору сохранены в отчётах S01-7 и S01-8.
 
 ## Документы
 
@@ -97,6 +97,23 @@ NPZ открывается с `numpy.load(..., allow_pickle=False)`.
 - `experiments/s01_headless/` — batch-детерминизм и базовая производительность.
 - `experiments/s01_history/` — эквивалентность непрерывного и split/resume запуска.
 - `experiments/s01_correctness/` — потиковая проверка баланса, наследования и продолжения.
+- `experiments/s01_selection/` — парные эксперименты по поколениям и контроль без мутаций.
+
+## Воспроизведение эксперимента S01-8
+
+Из корня репозитория в установленном окружении:
+
+```bash
+python -m experiments.s01_selection.reproduce --jobs 4 --output runs/selection
+python -m experiments.s01_selection.reproduce --replicate --jobs 4 --output runs/selection-replication
+python -m pip install -r experiments/s01_selection/requirements-plot.txt
+python -m experiments.s01_selection.plot --report runs/selection/report.json --output runs/selection/body-size.png
+python -m experiments.s01_selection.plot --report runs/selection-replication/report.json --output runs/selection-replication/body-size.png
+```
+
+Для расчёта достаточно штатных зависимостей Genesis. Matplotlib нужен для графиков.
+Каталоги расчётов должны быть новыми. Отчёт, протоколы и сохранённые результаты
+находятся в [отчёте S01-8](experiments/s01_selection/REPORT.md).
 
 Если ZIP распакован без `.git`, восстановите историю из включённого `genesis.bundle`:
 `git clone genesis.bundle H:\dev\Genesis` (каталог назначения должен отсутствовать).

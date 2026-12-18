@@ -107,6 +107,18 @@
 - Матрица включена в CI. Отчёт сохраняет разрешённые конфиги, версии, fingerprint
   исходников, результаты по сценариям и максимальные остатки баланса.
 
+## S01-8
+
+- Два режима притока ресурса, общие для каждого seed основатели и контроль
+  без мутаций с сохранением вариативности основателей.
+- Рождения сгруппированы по глубине родословной. Сравнение G0 и G6 использует
+  seed как единицу анализа. Метрики и статистика собираются вне механики мира.
+- Протокол заранее определяет основное сравнение, тест, критерии качества
+  и условия интерпретации. Сохранены точные повторы и все исходы, включая
+  неопределённые. Новая гипотеза проверяется на независимых seed.
+- Отчёт содержит конфиги, версии, fingerprint, численность когорт, эффекты,
+  интервалы и воспроизводимые графики.
+
 ## Команды
 
 ```bash
@@ -121,8 +133,10 @@ python experiments/s01_evolution/reproduce.py --output runs/evolution-acceptance
 python experiments/s01_headless/reproduce.py --output runs/headless-acceptance
 python experiments/s01_history/reproduce.py --output runs/history-acceptance
 python experiments/s01_correctness/reproduce.py --output runs/correctness-acceptance
+python -m experiments.s01_selection.reproduce --jobs 4 --output runs/selection
+python -m experiments.s01_selection.reproduce --replicate --jobs 4 --output runs/selection-replication
 ```
 
-`experiments/s01_*/evidence/` и `docs/PROGRESS.md` содержат фактический
-результат, версии и ссылку на проверенный implementation commit. Проверки не
-подтверждают эволюцию, адаптацию или возникновение жизни — эти критерии впереди.
+`experiments/s01_*/evidence/` и `docs/PROGRESS.md` содержат результаты, версии
+и ссылки на проверенные коммиты. Границы выводов по отбору указаны в протоколах
+и отчёте S01-8.
