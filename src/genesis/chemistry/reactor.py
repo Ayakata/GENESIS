@@ -10,7 +10,7 @@ import numpy as np
 
 from genesis.core.topology import FloatField, diffuse
 
-from . import RULESET, STATE_VERSION
+from . import STATE_VERSION
 from .config import ReactorConfig
 
 
@@ -49,6 +49,17 @@ class Reactor:
                 np.random.Generator(np.random.PCG64(stream)).uniform(*component.initial, size=shape)
                 for component, stream in zip(config.components, streams[1:], strict=True)
             ]
+        )
+        for field, component in zip(self.quantities, config.components, strict=True):
+            if component.initial_region is not None:
+                region = component.initial_region.slices
+                initial = field[region].copy()
+                field.fill(0)
+                field[region] = initial
+        self.source_slice = (
+            config.energy_source_region.slices
+            if config.energy_source_region is not None
+            else (slice(None), slice(None))
         )
         self.active = np.ones(shape, dtype=np.bool_)
         self.tick = 0
@@ -136,8 +147,13 @@ class Reactor:
                 )
         if cfg.energy_diffusion:
             self.energy = diffuse(self.energy, self.active, cfg.energy_diffusion, cfg.boundary)
-        self.energy += cfg.energy_source
-        source = cfg.energy_source * self.energy.size
+        source = 0.0
+        if cfg.energy_source and (
+            cfg.energy_source_until is None or self.tick < cfg.energy_source_until
+        ):
+            field = self.energy[self.source_slice]
+            field += cfg.energy_source
+            source = cfg.energy_source * field.size
         loss = self.energy * cfg.energy_decay
         self.energy -= loss
         sink = float(loss.sum())
@@ -150,7 +166,7 @@ class Reactor:
         return Flux(source, sink, extents)
 
     def digest(self) -> str:
-        digest = hashlib.sha256(f"{RULESET}:{STATE_VERSION}:{self.tick}".encode())
+        digest = hashlib.sha256(f"{self.config.ruleset}:{STATE_VERSION}:{self.tick}".encode())
         digest.update(json.dumps(self.component_names).encode())
         for values in (
             self.quantities,

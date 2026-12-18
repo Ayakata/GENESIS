@@ -1,0 +1,40 @@
+chemistry_config_version: 2
+seed: 42
+world: {width: 48, height: 32, boundary: closed}
+run: {steps: 2400, snapshot_interval: 60}
+energy:
+  initial: [0, 0]
+  diffusion: 0.06
+  source: 0.22
+  decay: 0.5
+  source_region: {x: 18, y: 10, width: 12, height: 12}
+components:
+  F:
+    composition: {u: 1}
+    energy: 0
+    diffusion: 0.16
+    initial: [0.8, 1.2]
+  X:
+    composition: {u: 1}
+    energy: 1
+    diffusion: 0.006
+    initial: [0.15, 0.25]
+    initial_region: {x: 22, y: 14, width: 4, height: 4}
+  I:
+    composition: {u: 2}
+    energy: 2
+    diffusion: 0.01
+    initial: [0, 0]
+reactions:
+  activate:
+    reactants: {F: 1, X: 1}
+    products: {I: 1}
+    rate: 0.45
+  release:
+    reactants: {I: 1}
+    products: {X: 2}
+    rate: 0.35
+  turnover:
+    reactants: {X: 1}
+    products: {F: 1}
+    rate: 0.09

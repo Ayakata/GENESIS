@@ -9,7 +9,19 @@ from typing import Any
 
 from genesis.config import ConfigError, parse_yaml_mapping
 
-from . import CONFIG_VERSION
+from . import CONFIG_VERSION, RULESET, SPATIAL_RULESET
+
+
+@dataclass(frozen=True)
+class Region:
+    x: int
+    y: int
+    width: int
+    height: int
+
+    @property
+    def slices(self) -> tuple[slice, slice]:
+        return slice(self.y, self.y + self.height), slice(self.x, self.x + self.width)
 
 
 @dataclass(frozen=True)
@@ -19,6 +31,7 @@ class Component:
     energy: float
     diffusion: float
     initial: tuple[float, float]
+    initial_region: Region | None = None
 
 
 @dataclass(frozen=True)
@@ -43,12 +56,20 @@ class ReactorConfig:
     energy_decay: float
     components: tuple[Component, ...]
     reactions: tuple[Reaction, ...]
-    chemistry_config_version: int = CONFIG_VERSION
+    chemistry_config_version: int = 1
+    energy_source_region: Region | None = None
+    energy_source_until: int | None = None
+
+    @property
+    def ruleset(self) -> str:
+        return RULESET if self.chemistry_config_version == 1 else SPATIAL_RULESET
 
 
-def _object(raw: object, keys: str, label: str) -> dict[str, Any]:
-    if not isinstance(raw, dict) or set(raw) != set(keys.split()):
-        raise ConfigError(f"{label} must contain exactly: {keys}")
+def _object(raw: object, keys: str, label: str, optional: str = "") -> dict[str, Any]:
+    required = set(keys.split())
+    if not isinstance(raw, dict) or not required <= set(raw) <= required | set(optional.split()):
+        extra = f" with optional: {optional}" if optional else ""
+        raise ConfigError(f"{label} requires: {keys}{extra}")
     return raw
 
 
@@ -90,14 +111,31 @@ def _terms(raw: object, label: str) -> tuple[tuple[str, int], ...]:
     return tuple(sorted((_name(key), _integer(value, 1, 16, label)) for key, value in raw.items()))
 
 
-def _component(name: str, raw: object) -> Component:
-    row = _object(raw, "composition energy diffusion initial", name)
+def _region(raw: object, width: int, height: int, label: str) -> Region:
+    fields = _object(raw, "x y width height", label)
+    x = _integer(fields["x"], 0, width - 1, f"{label}.x")
+    y = _integer(fields["y"], 0, height - 1, f"{label}.y")
+    return Region(
+        x,
+        y,
+        _integer(fields["width"], 1, width - x, f"{label}.width"),
+        _integer(fields["height"], 1, height - y, f"{label}.height"),
+    )
+
+
+def _component(name: str, raw: object, version: int, width: int, height: int) -> Component:
+    row = _object(
+        raw, "composition energy diffusion initial", name, "initial_region" if version >= 2 else ""
+    )
     return Component(
         name,
         _terms(row["composition"], name),
         _number(row["energy"], 1_000.0, f"{name}.energy"),
         _number(row["diffusion"], 0.25, f"{name}.diffusion"),
         _range(row["initial"], f"{name}.initial"),
+        _region(row["initial_region"], width, height, f"{name}.initial_region")
+        if "initial_region" in row
+        else None,
     )
 
 
@@ -135,17 +173,22 @@ def parse_reactor_config(text: str) -> ReactorConfig:
         "chemistry_config_version seed world run energy components reactions",
         "chemistry",
     )
-    _integer(root["chemistry_config_version"], CONFIG_VERSION, CONFIG_VERSION, "version")
+    version = _integer(root["chemistry_config_version"], 1, CONFIG_VERSION, "version")
     world = _object(root["world"], "width height boundary", "world")
     run = _object(root["run"], "steps snapshot_interval", "run")
-    energy = _object(root["energy"], "initial diffusion source decay", "energy")
+    energy = _object(
+        root["energy"],
+        "initial diffusion source decay",
+        "energy",
+        "source_region source_until" if version >= 2 else "",
+    )
     width = _integer(world["width"], 1, 512, "width")
     height = _integer(world["height"], 1, 512, "height")
     boundary = world["boundary"]
     if boundary not in ("closed", "periodic"):
         raise ConfigError("world.boundary must be closed or periodic")
     components = {
-        name: _component(name, row)
+        name: _component(name, row, version, width, height)
         for name, row in _named_rows(root["components"], "components", 16).items()
     }
     reactions = tuple(
@@ -176,4 +219,11 @@ def parse_reactor_config(text: str) -> ReactorConfig:
         _number(energy["decay"], 1.0, "energy.decay"),
         tuple(components.values()),
         reactions,
+        version,
+        _region(energy["source_region"], width, height, "energy.source_region")
+        if "source_region" in energy
+        else None,
+        _integer(energy["source_until"], 0, 100_000, "energy.source_until")
+        if "source_until" in energy
+        else None,
     )

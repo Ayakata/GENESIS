@@ -104,6 +104,21 @@ Viewer требует Python с Tk и графическую сессию. Ст�
 Формулы и учёт описаны в [ADR-0006](docs/decisions/0006-digital-reactor.md).
 Команда проверки — `python experiments/m03_reactor/reproduce.py --output runs/m03-check`.
 
+### Автокаталитическая область M04
+
+Конфиг создаёт затравку X и прямоугольную область подачи энергии. В Viewer
+выберите «Компонент X», чтобы увидеть рост и сохранение области по снимкам.
+
+```powershell
+& .\.venv\Scripts\python.exe -m genesis reactor --config configs/autocatalytic_patch.yaml --output runs/autocatalytic-patch
+& .\.venv\Scripts\python.exe -m genesis view --run runs/autocatalytic-patch
+& .\.venv\Scripts\python.exe experiments/m04_structure/reproduce.py --output runs/m04-check
+```
+
+Для сравнения в Viewer откройте `runs/m04-check/84001-power_off`. В этом
+контроле подача энергии прекращается после тика 1500. Критерии опыта,
+настройки и ограничения описаны в [протоколе M04](experiments/m04_structure/PROTOCOL.md).
+
 ### Агентный стенд
 
 Каталог результата должен отсутствовать: защита от перезаписи опытов. Код возврата

@@ -102,6 +102,37 @@ def test_external_energy_is_reported():
     assert reactor.total_energy() == reactor.initial_energy + flux.source - flux.sink
 
 
+def test_spatial_initialization_and_source_cutoff_are_local():
+    raw = reactor_config()
+    raw["chemistry_config_version"] = 2
+    raw["world"].update(width=4, height=2)
+    raw["reactions"] = {}
+    raw["components"]["A"]["initial_region"] = {"x": 1, "y": 0, "width": 2, "height": 1}
+    raw["energy"].update(
+        source=0.5,
+        source_region={"x": 3, "y": 1, "width": 1, "height": 1},
+        source_until=2,
+    )
+    reactor = simulation(raw)
+    np.testing.assert_array_equal(reactor.quantities[0], [[0, 1, 1, 0], [0, 0, 0, 0]])
+    assert [reactor.step().source for _ in range(3)] == [0.5, 0.5, 0]
+    np.testing.assert_array_equal(reactor.energy, [[0, 0, 0, 0], [0, 0, 0, 1]])
+    assert reactor.source == 1
+    assert reactor.total_energy() == reactor.initial_energy + 1
+    assert reactor.config.ruleset == "lattice-chemistry-v2"
+
+
+@pytest.mark.parametrize("version, x, until", [(1, 0, 1), (2, 1, 1), (2, 0, -1), (2, 0, True)])
+def test_invalid_spatial_sources_are_rejected(version, x, until):
+    raw = reactor_config()
+    raw["chemistry_config_version"] = version
+    raw["energy"].update(
+        source_region={"x": x, "y": 0, "width": 1, "height": 1}, source_until=until
+    )
+    with pytest.raises(ConfigError):
+        simulation(raw)
+
+
 @pytest.mark.parametrize("case", ["matter", "unknown", "nan", "bool", "duplicate"])
 def test_invalid_rules_and_config_are_rejected(case):
     raw = reactor_config()

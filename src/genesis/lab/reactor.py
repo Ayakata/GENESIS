@@ -11,7 +11,7 @@ from typing import Any
 
 import numpy as np
 
-from genesis.chemistry import ARTIFACT_VERSION, RULESET, STATE_VERSION
+from genesis.chemistry import ARTIFACT_VERSION, STATE_VERSION
 from genesis.chemistry.config import parse_reactor_config
 from genesis.chemistry.reactor import Flux, Reactor
 from genesis.history.artifacts import provenance, write_json
@@ -61,7 +61,7 @@ def _snapshot(output: Path, reactor: Reactor) -> dict[str, str | int]:
         np.savez_compressed(
             stream,
             chemistry_state_version=np.array(STATE_VERSION),
-            ruleset_version=np.array(RULESET),
+            ruleset_version=np.array(reactor.config.ruleset),
             tick=np.array(reactor.tick, dtype=np.int64),
             component_names=np.array(reactor.component_names),
             quantities=reactor.quantities,
@@ -83,7 +83,7 @@ def run_reactor(config_path: Path, output: Path) -> dict[str, Any]:
     manifest: dict[str, Any] = {
         "chemistry_artifact_version": ARTIFACT_VERSION,
         "chemistry_state_version": STATE_VERSION,
-        "ruleset_version": RULESET,
+        "ruleset_version": config.ruleset,
         "config": asdict(config),
         "snapshots": [],
         "provenance": provenance(),

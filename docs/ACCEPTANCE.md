@@ -146,6 +146,16 @@
 - Viewer показывает поле энергии и компоненты, переключает кадры и показывает
   значения в клетке. Графический тест запускается с `GENESIS_VIEWER_SMOKE=1`.
 
+## M04 Предрепликативные структуры
+
+- Реактор поддерживает локальные начальные количества и ограниченную область
+  подачи энергии с заданным моментом отключения. Конфиги M03 читаются в v1.
+- Приёмка на трёх seed измеряет локализацию, устойчивость области X и оборот
+  вещества за позднее окно. Сравнение включает остановку подачи,
+  выключенную реакцию цикла и отсутствие затравки.
+- Независимый повтор совпадает по метрикам, снимкам и digest. Пороги
+  и ограничения интерпретации описаны в `experiments/m04_structure/PROTOCOL.md`.
+
 ## Команды
 
 ```bash
@@ -161,6 +171,7 @@ python experiments/s01_headless/reproduce.py --output runs/headless-acceptance
 python experiments/s01_history/reproduce.py --output runs/history-acceptance
 python experiments/s01_correctness/reproduce.py --output runs/correctness-acceptance
 python experiments/m03_reactor/reproduce.py --output runs/reactor-acceptance
+python experiments/m04_structure/reproduce.py --output runs/structure-acceptance
 python -m experiments.s01_selection.reproduce --jobs 4 --output runs/selection
 python -m experiments.s01_selection.reproduce --replicate --jobs 4 --output runs/selection-replication
 ```
