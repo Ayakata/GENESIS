@@ -1,0 +1,82 @@
+{
+  "all_pairs_deterministic": true,
+  "limitations": [
+    "The temporary agents are predefined mechanisms, not emergent life.",
+    "Genetic variation is explicitly disabled to preserve the S01-3 scenario.",
+    "Terminal NPZ files are evidence artifacts, not resumable checkpoints."
+  ],
+  "max_abs_agent_balance_error": 3.399236447876319e-11,
+  "max_abs_combined_balance_error": 4.160938260611147e-11,
+  "max_abs_resource_balance_error": 2.3533175408374518e-11,
+  "pairs": [
+    {
+      "boundary": "closed",
+      "deterministic": true,
+      "population": 35,
+      "runs": [
+        "agents_closed_0_a",
+        "agents_closed_0_b"
+      ],
+      "seed": 0,
+      "state_digest": "988d7a29d8124b4aca6fd3ac3be8a2008b12a3d85d50cf463dc7e986cfa962db"
+    },
+    {
+      "boundary": "closed",
+      "deterministic": true,
+      "population": 40,
+      "runs": [
+        "agents_closed_42_a",
+        "agents_closed_42_b"
+      ],
+      "seed": 42,
+      "state_digest": "d256676b7543113d12fc10abd96fa405700bf2aca5c10479fabce680109a9e70"
+    },
+    {
+      "boundary": "closed",
+      "deterministic": true,
+      "population": 92,
+      "runs": [
+        "agents_closed_2026_a",
+        "agents_closed_2026_b"
+      ],
+      "seed": 2026,
+      "state_digest": "bdd5579dfce25281a9457c58523b771e992e81970cd24a4bbf8ef9777f7b18be"
+    },
+    {
+      "boundary": "periodic",
+      "deterministic": true,
+      "population": 53,
+      "runs": [
+        "agents_periodic_0_a",
+        "agents_periodic_0_b"
+      ],
+      "seed": 0,
+      "state_digest": "47e7218056e40c32e7117816e98dcf4d0525b778e41b73abc68b0c2b35e961f2"
+    },
+    {
+      "boundary": "periodic",
+      "deterministic": true,
+      "population": 48,
+      "runs": [
+        "agents_periodic_42_a",
+        "agents_periodic_42_b"
+      ],
+      "seed": 42,
+      "state_digest": "564ba5854545947783b15e08e83ab7094f4a5916a69b29249433b132ca3e0d85"
+    },
+    {
+      "boundary": "periodic",
+      "deterministic": true,
+      "population": 100,
+      "runs": [
+        "agents_periodic_2026_a",
+        "agents_periodic_2026_b"
+      ],
+      "seed": 2026,
+      "state_digest": "d102d4d3bdf5036fcba12f79ebab39b457ce258a2680a82ae1e81bb0576261d3"
+    }
+  ],
+  "runs": 12,
+  "total_births": 2138,
+  "total_deaths": 2938
+}

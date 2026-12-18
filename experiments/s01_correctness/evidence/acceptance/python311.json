@@ -1,0 +1,258 @@
+{
+  "cases": 18,
+  "provenance": {
+    "backend": "numpy-cpu-float64",
+    "dependencies": {
+      "PyYAML": "6.0.3",
+      "numpy": "2.4.6"
+    },
+    "git_commit": "b8a75dc2f366602e6eecc44d6fb7c857c813d45b",
+    "git_dirty": false,
+    "machine": "AMD64",
+    "package_version": "0.1.0",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "rng": "PCG64/SeedSequence.spawn-v1",
+    "source_sha256": "11c767b4a737f21b8f1efc63f840fb5cb9e6ebcf448975f06eb667e241ce008a"
+  },
+  "results": {
+    "archipelago-closed-18446744073709551615": {
+      "births": 35,
+      "deaths": 55,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 2.3803181647963356e-13,
+        "combined": 2.2737367544323206e-13,
+        "resource": 1.4210854715202004e-13
+      },
+      "max_population": 55,
+      "mutated_loci": 107,
+      "state_digest": "11dd6a5b5ea6251c658738bcb72c297af99f291895da9e85a85e45efc5f07012"
+    },
+    "archipelago-closed-2": {
+      "births": 34,
+      "deaths": 54,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 3.410605131648481e-13,
+        "combined": 3.410605131648481e-13,
+        "resource": 4.547473508864641e-13
+      },
+      "max_population": 53,
+      "mutated_loci": 112,
+      "state_digest": "e682422a982fc42778140784fa789c4c24cd13111c1b1dbc169423be39af4b77"
+    },
+    "archipelago-closed-42": {
+      "births": 30,
+      "deaths": 50,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 1.2101430968414206e-13,
+        "combined": 1.7053025658242404e-13,
+        "resource": 1.4210854715202004e-13
+      },
+      "max_population": 50,
+      "mutated_loci": 89,
+      "state_digest": "fcec0ef343666b3d6756b6c0f311e97ee8435240fbe115fc8fb138934fba8333"
+    },
+    "archipelago-periodic-18446744073709551615": {
+      "births": 34,
+      "deaths": 54,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 2.2737367544323206e-13,
+        "combined": 2.2737367544323206e-13,
+        "resource": 1.1277090372630028e-13
+      },
+      "max_population": 54,
+      "mutated_loci": 102,
+      "state_digest": "9c8509f868d7961a22e9c3058199d73ec070f4a0d07468099527b25e724c9527"
+    },
+    "archipelago-periodic-2": {
+      "births": 31,
+      "deaths": 51,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 2.3256396808335467e-13,
+        "combined": 2.410294186461215e-13,
+        "resource": 1.4210854715202004e-13
+      },
+      "max_population": 51,
+      "mutated_loci": 108,
+      "state_digest": "9d13a94e278fcc04aa541fda326a5f01dcc5170ef53b3f2811256d8a6967c632"
+    },
+    "archipelago-periodic-42": {
+      "births": 33,
+      "deaths": 53,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 2.4158453015843406e-13,
+        "combined": 1.7053025658242404e-13,
+        "resource": 8.526512829121202e-14
+      },
+      "max_population": 53,
+      "mutated_loci": 93,
+      "state_digest": "211ae195aa91d23e35586f65a492e1b265dd5693bd3e755dfd1a9f47533faff0"
+    },
+    "competition-closed-18446744073709551615": {
+      "births": 0,
+      "deaths": 13,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 1.1834977442504169e-13,
+        "combined": 1.1834977442504169e-13,
+        "resource": 0.0
+      },
+      "max_population": 13,
+      "mutated_loci": 0,
+      "state_digest": "fd9887b6f36e934c29ebb4c74ddef50e4de84aed731a7a88ba84dcf63b6c4cca"
+    },
+    "competition-closed-2": {
+      "births": 0,
+      "deaths": 13,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 2.098321516541546e-14,
+        "combined": 2.098321516541546e-14,
+        "resource": 0.0
+      },
+      "max_population": 13,
+      "mutated_loci": 0,
+      "state_digest": "c1435a8f739c4123f138d1f831f501b5d7cff294ea67c288ff839922b8bd9139"
+    },
+    "competition-closed-42": {
+      "births": 0,
+      "deaths": 13,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 5.1958437552457326e-14,
+        "combined": 5.1958437552457326e-14,
+        "resource": 0.0
+      },
+      "max_population": 13,
+      "mutated_loci": 0,
+      "state_digest": "45113d873874ed737bed254d4a2677d341c391bfb496f757228699ca362f8dbc"
+    },
+    "competition-periodic-18446744073709551615": {
+      "births": 0,
+      "deaths": 13,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 1.1834977442504169e-13,
+        "combined": 1.1834977442504169e-13,
+        "resource": 0.0
+      },
+      "max_population": 13,
+      "mutated_loci": 0,
+      "state_digest": "fd9887b6f36e934c29ebb4c74ddef50e4de84aed731a7a88ba84dcf63b6c4cca"
+    },
+    "competition-periodic-2": {
+      "births": 0,
+      "deaths": 13,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 2.098321516541546e-14,
+        "combined": 2.098321516541546e-14,
+        "resource": 0.0
+      },
+      "max_population": 13,
+      "mutated_loci": 0,
+      "state_digest": "c1435a8f739c4123f138d1f831f501b5d7cff294ea67c288ff839922b8bd9139"
+    },
+    "competition-periodic-42": {
+      "births": 0,
+      "deaths": 13,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 5.1958437552457326e-14,
+        "combined": 5.1958437552457326e-14,
+        "resource": 0.0
+      },
+      "max_population": 13,
+      "mutated_loci": 0,
+      "state_digest": "45113d873874ed737bed254d4a2677d341c391bfb496f757228699ca362f8dbc"
+    },
+    "conservative-closed-18446744073709551615": {
+      "births": 38,
+      "deaths": 58,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 1.7053025658242404e-13,
+        "combined": 1.7053025658242404e-13,
+        "resource": 1.7053025658242404e-13
+      },
+      "max_population": 58,
+      "mutated_loci": 0,
+      "state_digest": "9a7c073bc580ce12381b51ff48fcdf923dfdff89cb6a9186be3bfbd23fc21f4a"
+    },
+    "conservative-closed-2": {
+      "births": 35,
+      "deaths": 55,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 1.7053025658242404e-13,
+        "combined": 1.1723955140041653e-13,
+        "resource": 1.1368683772161603e-13
+      },
+      "max_population": 54,
+      "mutated_loci": 0,
+      "state_digest": "ff35800e51bdfe50ccab0bad744b5de070de5b78ed46e989425a3299ea8db109"
+    },
+    "conservative-closed-42": {
+      "births": 34,
+      "deaths": 54,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 1.4566126083082054e-13,
+        "combined": 1.7053025658242404e-13,
+        "resource": 1.1368683772161603e-13
+      },
+      "max_population": 54,
+      "mutated_loci": 0,
+      "state_digest": "06023e2622760ba1eb045a40d33e4ff43d319b0a79cb717839ad0461315ac3de"
+    },
+    "conservative-periodic-18446744073709551615": {
+      "births": 39,
+      "deaths": 59,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 1.8474111129762605e-13,
+        "combined": 1.4210854715202004e-13,
+        "resource": 8.526512829121202e-14
+      },
+      "max_population": 59,
+      "mutated_loci": 0,
+      "state_digest": "84e79dfc77a644ed64640dc637ca9ccc66af78f4b7b6924166eb35d3c444a3ad"
+    },
+    "conservative-periodic-2": {
+      "births": 37,
+      "deaths": 57,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 1.247890679678676e-13,
+        "combined": 1.2789769243681803e-13,
+        "resource": 6.045164369083977e-14
+      },
+      "max_population": 57,
+      "mutated_loci": 0,
+      "state_digest": "3f5eff5a11b0c57a95758f8382797217834884a43a29e0ba5364f775a8fefb59"
+    },
+    "conservative-periodic-42": {
+      "births": 37,
+      "deaths": 57,
+      "final_population": 0,
+      "max_abs_energy_residual": {
+        "agent": 1.4210854715202004e-13,
+        "combined": 1.7053025658242404e-13,
+        "resource": 1.1368683772161603e-13
+      },
+      "max_population": 57,
+      "mutated_loci": 0,
+      "state_digest": "8b018d1fc31e729da76f46bb3bd2d08dfda8ada99ed0680e7ab75077a7f36f04"
+    }
+  },
+  "resume_tick": 37,
+  "status": "passed",
+  "steps_per_case": 120,
+  "tolerance": 1e-08
+}

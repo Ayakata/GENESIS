@@ -1,0 +1,27 @@
+{
+  "all_run_manifests_complete": true,
+  "benchmark_max_ticks_per_second": 728.6346117310236,
+  "benchmark_median_ticks_per_second": 678.7200564317594,
+  "benchmark_min_ticks_per_second": 667.8017069553636,
+  "benchmark_repeats_same_digest": true,
+  "limitations": [
+    "Wall-clock throughput is machine-specific and is not part of scientific state.",
+    "Process parallelism is accepted for isolation and capacity; speedup is measured, not assumed.",
+    "Each batch task writes full artifacts and a final checkpoint; this I/O affects throughput."
+  ],
+  "max_abs_combined_balance_error": 2.7284841053187847e-12,
+  "parallel_aggregate_ticks_per_second": 301.5383481343607,
+  "parallel_elapsed_seconds": 2.387756000040099,
+  "parallel_speedup": 1.0853388286416006,
+  "scenario_count": 2,
+  "seeds": [
+    0,
+    42,
+    2026
+  ],
+  "serial_aggregate_ticks_per_second": 277.82876662743485,
+  "serial_elapsed_seconds": 2.5915243001654744,
+  "serial_parallel_scientific_match": true,
+  "stable_result_order": true,
+  "tasks_per_batch": 6
+}
