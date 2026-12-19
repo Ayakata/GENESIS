@@ -59,7 +59,7 @@ def main() -> int:
         }
     report = {"provenance": evidence, "results": results}
     write_json(args.output / "report.json", report)
-    print(json.dumps(results, ensure_ascii=False, indent=2))
+    print(json.dumps(results, indent=2))
     return int(
         not all(
             row["exact_metrics_digest_and_snapshots"] and row["saved_ranges_match_scan"]
