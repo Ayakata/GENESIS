@@ -2,6 +2,19 @@ chemistry_config_version: 4
 seed: 90101
 world: {width: 48, height: 24, boundary: closed}
 run: {steps: 720, snapshot_interval: 20}
+display:
+  energy: {unit: усл. ед. энергии, description: Свободная энергия в клетке.}
+  components:
+    U: {label: Ресурс первого типа, unit: усл. ед. вещества}
+    W: {label: Ресурс второго типа, unit: усл. ед. вещества}
+    A:
+      label: Вариант с предпочтением U
+      unit: усл. ед. вещества
+      description: Превращает U в A быстрее, чем превращает W в A.
+    B:
+      label: Вариант с предпочтением W
+      unit: усл. ед. вещества
+      description: Превращает W в B быстрее, чем превращает U в B.
 energy: {initial: [0, 0], diffusion: 0, source: 0, decay: 0}
 components:
   U:

@@ -6,6 +6,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from genesis.chemistry.display import Scale
+
 from .recording import Frame
 
 
@@ -48,11 +50,15 @@ class Viewport:
         )
 
 
-def render(frame: Frame, layer: str, view: Viewport) -> tuple[bytes, float, float]:
+def render(
+    frame: Frame, layer: str, view: Viewport, *, limits: Scale | None = None
+) -> tuple[bytes, float, float]:
     """Render a PPM image with a dark sea, scalable land shading and agent marks."""
     data = frame.layers[layer]
-    ground = data[frame.land]
-    low, high = (float(ground.min()), float(ground.max())) if ground.size else (0.0, 0.0)
+    if limits is None:
+        ground = data[frame.land]
+        limits = (float(ground.min()), float(ground.max())) if ground.size else (0.0, 0.0)
+    low, high = limits
     xx = (2 * np.arange(view.width) + 1) * view.columns // (2 * view.width)
     yy = (2 * np.arange(view.height) + 1) * view.rows // (2 * view.height)
     values = data[np.ix_(yy, xx)]

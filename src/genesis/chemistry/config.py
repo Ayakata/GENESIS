@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -20,6 +20,7 @@ from . import (
     RULESET,
     SPATIAL_RULESET,
 )
+from .display import LayerDisplay, parse_display
 
 
 @dataclass(frozen=True)
@@ -88,6 +89,7 @@ class ReactorConfig:
     chemistry_config_version: int = 1
     energy_source_region: Region | None = None
     energy_source_until: int | None = None
+    display: dict[str, LayerDisplay] = field(default_factory=dict)
 
     @property
     def ruleset(self) -> str:
@@ -253,6 +255,7 @@ def parse_reactor_config(text: str) -> ReactorConfig:
         parse_yaml_mapping(text),
         "chemistry_config_version seed world run energy components reactions",
         "chemistry",
+        "display",
     )
     version = _integer(root["chemistry_config_version"], 1, CONFIG_VERSION, "version")
     world = _object(root["world"], "width height boundary", "world")
@@ -311,4 +314,5 @@ def parse_reactor_config(text: str) -> ReactorConfig:
         _integer(energy["source_until"], 0, 100_000, "energy.source_until")
         if "source_until" in energy
         else None,
+        parse_display(root.get("display", {}), components),
     )

@@ -203,7 +203,7 @@ def test_reactor_graphical_viewer(tmp_path):
         root.update()
         assert viewer.chemistry_panel.winfo_ismapped()
         assert not viewer.agent_panel.winfo_ismapped()
-        viewer.layer.set("Компонент AB")
+        viewer.layer.set("AB · Связанный компонент")
         viewer.change_layer()
         viewer.show(12)
         root.update()
@@ -212,6 +212,6 @@ def test_reactor_graphical_viewer(tmp_path):
         x, y = map(int, viewer.view.center(4, 8))
         viewer.pick_cell(SimpleNamespace(x=x, y=y))
         root.update()
-        assert viewer.chemistry_details.get().startswith("Клетка (4, 8)")
+        assert viewer.chemistry_details.get("1.0", "end-1c").startswith("Клетка (4, 8)")
     finally:
         root.destroy()

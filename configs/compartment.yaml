@@ -2,6 +2,22 @@ chemistry_config_version: 5
 seed: 88101
 world: {width: 49, height: 49, boundary: closed}
 run: {steps: 600, snapshot_interval: 10}
+display:
+  energy:
+    unit: усл. ед. энергии
+    description: Свободная энергия. В этом сценарии реакции сохраняют энергию внутри компонентов.
+  components:
+    A: {label: Внутренний ресурс, unit: усл. ед. вещества}
+    B: {label: Внешний ресурс, unit: усл. ед. вещества}
+    G: {label: Катализатор разборки, unit: усл. ед. вещества}
+    M:
+      label: Материал границы
+      unit: усл. ед. комплекса
+      description: Образуется при встрече A и B и локально замедляет диффузию маркера P.
+    P:
+      label: Пассивный маркер
+      unit: усл. ед. маркера
+      description: Распространяется из центра. По этому полю видно, удерживает ли его граница.
 energy: {initial: [0, 0], diffusion: 0, source: 0, decay: 0}
 components:
   A:

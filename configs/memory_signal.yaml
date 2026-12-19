@@ -2,6 +2,26 @@ chemistry_config_version: 5
 seed: 89101
 world: {width: 57, height: 17, boundary: closed}
 run: {steps: 1200, snapshot_interval: 10}
+display:
+  energy: {unit: усл. ед. энергии, description: Свободная энергия в клетке.}
+  components:
+    A: {label: Исходное состояние, unit: усл. ед. вещества}
+    X:
+      label: Записанное состояние
+      unit: усл. ед. вещества
+      description: Возникает после импульса T. Обратная связь поддерживает X после затухания T.
+    T: {label: Запускающий импульс, unit: усл. ед. вещества}
+    D: {label: Остаток импульса, unit: усл. ед. вещества}
+    Q: {label: Предшественник сигнала, unit: усл. ед. вещества}
+    S:
+      label: Мобильный сигнал
+      unit: усл. ед. вещества
+      description: Образуется там, где есть X, и диффундирует к области считывания.
+    R: {label: Исходное состояние приёмника, unit: усл. ед. вещества}
+    O:
+      label: Отклик приёмника
+      unit: усл. ед. вещества
+      description: Приёмник переходит в это состояние в присутствии сигнала S.
 energy: {initial: [0, 0], diffusion: 0, source: 0, decay: 0}
 components:
   A:

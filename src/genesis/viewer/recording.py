@@ -16,6 +16,15 @@ from numpy.typing import NDArray
 
 from genesis.chemistry import ARTIFACT_VERSION as CHEMISTRY_ARTIFACT_VERSION
 from genesis.chemistry import STATE_VERSION as CHEMISTRY_STATE_VERSION
+from genesis.chemistry.display import (
+    ENERGY_LAYER,
+    LayerDisplay,
+    Scale,
+    component_layer,
+    parse_layer_display,
+    parse_layer_ranges,
+    update_layer_ranges,
+)
 from genesis.evolution.genome import GENE_NAMES
 
 LAYERS = ("resource", "elevation", "temperature", "humidity", "light")
@@ -103,6 +112,16 @@ class Recording:
                 supported = manifest.get("artifact_schema_version") in (1, 2, 3, 4)
             if not supported:
                 raise ValueError("Неподдерживаемая версия артефактов эксперимента")
+            self.layer_display: dict[str, LayerDisplay] = {}
+            self.layer_ranges: dict[str, Scale] = {}
+            if self.chemistry:
+                display = manifest.get("layer_display", {})
+                if not isinstance(display, dict):
+                    raise ValueError("Некорректные подписи полей реактора")
+                self.layer_display = {
+                    name: parse_layer_display(row) for name, row in display.items()
+                }
+                self.layer_ranges = parse_layer_ranges(manifest.get("layer_ranges", {}))
             self.status = str(manifest["status"])
             self.seed = int(manifest["config"]["seed"])
             self.resumed = "resumed_from" in manifest
@@ -161,6 +180,14 @@ class Recording:
             raise ValueError(f"Тик снимка отличается от описания: {ref.path.name}")
         return frame
 
+    def scan_layer_ranges(self) -> Iterator[int]:
+        """Cache extrema only after a complete scan of the opened snapshot set."""
+        ranges: dict[str, Scale] = {}
+        for index in range(len(self.snapshots)):
+            update_layer_ranges(ranges, self.load_frame(index).layers)
+            yield index + 1
+        self.layer_ranges = ranges
+
     def parent_of(self, frame: Frame, identity: int) -> int | None:
         index = frame.agent_index(identity)
         if index is not None:
@@ -198,9 +225,9 @@ def _chemistry_frame(archive: NpzFile) -> Frame:
         )
     ):
         raise ValueError("Некорректные поля реактора")
-    layers = {"Энергия": energy}
+    layers = {ENERGY_LAYER: energy}
     layers.update(
-        {f"Компонент {name}": field for name, field in zip(names, quantities, strict=True)}
+        {component_layer(name): field for name, field in zip(names, quantities, strict=True)}
     )
     return Frame(
         int(archive["tick"].item()),

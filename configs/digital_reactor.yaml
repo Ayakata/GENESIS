@@ -7,6 +7,17 @@ world:
 run:
   steps: 120
   snapshot_interval: 10
+display:
+  energy:
+    unit: усл. ед. энергии
+    description: Свободная энергия в клетке. Связывание A и B выделяет её, распад AB расходует.
+  components:
+    A: {label: Исходный компонент, unit: усл. ед. вещества}
+    B: {label: Исходный компонент, unit: усл. ед. вещества}
+    AB:
+      label: Связанный компонент
+      unit: усл. ед. комплекса
+      description: Образуется при связывании A и B. Может распасться на исходные компоненты.
 energy:
   initial: [0.0, 0.25]
   diffusion: 0.18

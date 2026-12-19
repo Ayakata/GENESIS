@@ -13,6 +13,7 @@ import numpy as np
 
 from genesis.chemistry import ARTIFACT_VERSION, STATE_VERSION
 from genesis.chemistry.config import parse_reactor_config
+from genesis.chemistry.display import ENERGY_LAYER, Scale, component_layer, update_layer_ranges
 from genesis.chemistry.reactor import Flux, Reactor
 from genesis.history.artifacts import provenance, write_json
 
@@ -96,11 +97,16 @@ def run_reactor(config_path: Path, output: Path) -> dict[str, Any]:
     output.mkdir(parents=True, exist_ok=False)
     (output / "snapshots").mkdir()
     (output / "config.yaml").write_text(config_text, encoding="utf-8")
+    resolved = asdict(config)
+    display = resolved.pop("display")
+    layer_ranges: dict[str, Scale] = {}
     manifest: dict[str, Any] = {
         "chemistry_artifact_version": ARTIFACT_VERSION,
         "chemistry_state_version": STATE_VERSION,
         "ruleset_version": config.ruleset,
-        "config": asdict(config),
+        "config": resolved,
+        "layer_display": display,
+        "layer_ranges": layer_ranges,
         "snapshots": [],
         "provenance": provenance(),
         "status": "running",
@@ -125,6 +131,14 @@ def run_reactor(config_path: Path, output: Path) -> dict[str, Any]:
                     config.snapshot_interval and tick % config.snapshot_interval == 0
                 ):
                     manifest["snapshots"].append(_snapshot(output, reactor))
+                    fields = {ENERGY_LAYER: reactor.energy}
+                    fields.update(
+                        (component_layer(name), field)
+                        for name, field in zip(
+                            reactor.component_names, reactor.quantities, strict=True
+                        )
+                    )
+                    update_layer_ranges(layer_ranges, fields)
                     write_json(manifest_path, manifest)
         summary = {
             "state_digest": reactor.digest(),

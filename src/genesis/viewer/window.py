@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import tkinter as tk
+from collections.abc import Iterator
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
@@ -23,6 +24,8 @@ PANEL = "#172532"
 TEXT = "#e7f1f1"
 SUBTLE = "#a9bec4"
 ACCENT = "#8ee2bb"
+FRAME_SCALE = "По кадру"
+RUN_SCALE = "По прогону"
 
 
 class Viewer:
@@ -39,7 +42,11 @@ class Viewer:
         self.play_job: str | None = None
         self.render_job: str | None = None
         self.scrub_job: str | None = None
+        self.scale_job: str | None = None
+        self.scale_scan: Iterator[int] | None = None
         self.layer = tk.StringVar(value="Ресурс")
+        self.scale = tk.StringVar(value=FRAME_SCALE)
+        self.scale_status = tk.StringVar()
         self.search = tk.StringVar()
         self.position = tk.StringVar()
         self.legend = tk.StringVar()
@@ -92,17 +99,24 @@ class Viewer:
         self.chemistry_panel = tk.Frame(main, bg=PANEL, width=318, padx=12, pady=9)
         self.chemistry_panel.pack_propagate(False)
         self._label(self.chemistry_panel, "Цифровой реактор")
-        self.chemistry_details = tk.StringVar()
-        tk.Label(
-            self.chemistry_panel,
-            textvariable=self.chemistry_details,
+        inspector = tk.Frame(self.chemistry_panel, bg=PANEL)
+        inspector.pack(fill="both", expand=True)
+        self.chemistry_details = tk.Text(
+            inspector,
             bg=PANEL,
             fg=TEXT,
-            justify="left",
-            anchor="nw",
-            wraplength=286,
+            font=("Segoe UI", 10),
+            wrap="word",
+            relief="flat",
+            padx=0,
             pady=6,
-        ).pack(fill="both", expand=True)
+            state="disabled",
+            exportselection=False,
+        )
+        scroll = ttk.Scrollbar(inspector, command=self.chemistry_details.yview)
+        self.chemistry_details.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        self.chemistry_details.pack(side="left", fill="both", expand=True)
         right.pack_propagate(False)
 
         layers = tk.Frame(left, bg=PANEL, padx=10, pady=8)
@@ -113,7 +127,23 @@ class Viewer:
         )
         self.layer_picker.pack(side="left")
         self.layer_picker.bind("<<ComboboxSelected>>", self.change_layer)
-        tk.Label(layers, textvariable=self.legend, bg=PANEL, fg=SUBTLE).pack(side="right")
+        self.agent_legend = tk.Label(layers, textvariable=self.legend, bg=PANEL, fg=SUBTLE)
+        self.agent_legend.pack(side="right")
+        self.scale_bar = tk.Frame(left, bg=PANEL, padx=10, pady=4)
+        tk.Label(self.scale_bar, text="Шкала", bg=PANEL, fg=TEXT).pack(side="left", padx=(0, 8))
+        self.scale_picker = ttk.Combobox(
+            self.scale_bar,
+            textvariable=self.scale,
+            values=(RUN_SCALE, FRAME_SCALE),
+            state="readonly",
+            width=13,
+        )
+        self.scale_picker.pack(side="left")
+        self.scale_picker.bind("<<ComboboxSelected>>", self.change_scale)
+        tk.Label(self.scale_bar, textvariable=self.scale_status, bg=PANEL, fg=SUBTLE).pack(
+            side="left", padx=8
+        )
+        tk.Label(self.scale_bar, textvariable=self.legend, bg=PANEL, fg=SUBTLE).pack(side="right")
         self.canvas = tk.Canvas(left, bg="#0b141e", highlightthickness=0, takefocus=True)
         self.canvas.pack(expand=True, fill="both")
         self.canvas.bind("<Configure>", self.schedule_render)
@@ -231,6 +261,7 @@ class Viewer:
     def open_recording(self, recording: Recording) -> None:
         frame = recording.load_frame(0)
         self.stop()
+        self._stop_scale_scan()
         if self.scrub_job is not None:
             self.root.after_cancel(self.scrub_job)
             self.scrub_job = None
@@ -239,8 +270,20 @@ class Viewer:
         self.chemistry_panel.pack_forget()
         panel = self.chemistry_panel if recording.chemistry else self.agent_panel
         panel.pack(side="right", fill="y")
-        self.layers = {name: name for name in frame.layers} if recording.chemistry else LAYERS
-        self.layer_picker.configure(values=tuple(self.layers))
+        self.scale_bar.pack_forget()
+        if recording.chemistry:
+            self.agent_legend.pack_forget()
+            self.layers = {self._chemistry_label(name): name for name in frame.layers}
+            has_ranges = frame.layers.keys() <= recording.layer_ranges.keys()
+            self.scale.set(RUN_SCALE if has_ranges else FRAME_SCALE)
+            self.scale_bar.pack(fill="x", before=self.canvas)
+        else:
+            self.agent_legend.pack(side="right")
+            self.layers = LAYERS
+            self.scale.set(FRAME_SCALE)
+        self.layer_picker.configure(
+            values=tuple(self.layers), width=32 if recording.chemistry else 20
+        )
         self.layer.set(next(iter(self.layers)))
         self.identity = None
         self.search.set("")
@@ -261,7 +304,10 @@ class Viewer:
             self.slider.set(self.index)
             messagebox.showerror("Не удалось прочитать снимок", str(exc), parent=self.root)
             return
-        self.cell = None
+        if not self.recording.chemistry or (
+            self.frame and self.frame.land.shape != frame.land.shape
+        ):
+            self.cell = None
         self._present(index, frame)
 
     def _present(self, index: int, frame: Frame) -> None:
@@ -329,6 +375,49 @@ class Viewer:
         self.inspect()
         self.schedule_render()
 
+    def _chemistry_label(self, name: str) -> str:
+        display = self.recording.layer_display.get(name)
+        if display is None or not display.label:
+            return name
+        code = name.removeprefix("Компонент ")
+        return f"{code} · {display.label}"
+
+    def change_scale(self, _event: tk.Event[tk.Misc] | None = None) -> None:
+        self._stop_scale_scan()
+        frame = self.frame
+        if frame is not None and self.scale.get() == RUN_SCALE:
+            if not frame.layers.keys() <= self.recording.layer_ranges.keys():
+                self.stop()
+                self.scale_scan = self.recording.scan_layer_ranges()
+                self.scale_status.set("Чтение снимков…")
+                self.scale_job = self.root.after(1, self._scan_scale)
+        self.schedule_render()
+
+    def _stop_scale_scan(self) -> None:
+        if self.scale_job is not None:
+            self.root.after_cancel(self.scale_job)
+            self.scale_job = None
+        self.scale_scan = None
+        self.scale_status.set("")
+
+    def _scan_scale(self) -> None:
+        self.scale_job = None
+        if self.scale_scan is None:
+            return
+        try:
+            scanned = next(self.scale_scan)
+        except StopIteration:
+            self._stop_scale_scan()
+            self.schedule_render()
+        except (OSError, ValueError) as exc:
+            self._stop_scale_scan()
+            self.scale.set(FRAME_SCALE)
+            self.schedule_render()
+            messagebox.showerror("Не удалось вычислить шкалу", str(exc), parent=self.root)
+        else:
+            self.scale_status.set(f"Снимки {scanned} / {len(self.recording.snapshots)}")
+            self.scale_job = self.root.after(1, self._scan_scale)
+
     def draw(self) -> None:
         self.render_job = None
         if self.frame is None:
@@ -337,14 +426,17 @@ class Viewer:
         self.view = Viewport.fit(
             self.canvas.winfo_width(), self.canvas.winfo_height(), columns, rows
         )
-        ppm, low, high = render(self.frame, self.layers[self.layer.get()], self.view)
+        name = self.layers[self.layer.get()]
+        limits = self.recording.layer_ranges.get(name) if self.scale.get() == RUN_SCALE else None
+        ppm, low, high = render(self.frame, name, self.view, limits=limits)
         self.image = tk.PhotoImage(master=self.root, data=ppm, format="PPM")
         self.canvas.delete("all")
         self.canvas.create_image(self.view.left, self.view.top, image=self.image, anchor="nw")
-        self.legend.set(
-            f"Мин. {low:.3g}    Макс. {high:.3g}"
-            + ("" if self.recording.chemistry else "    ● Агенты")
-        )
+        if self.recording.chemistry:
+            scale = RUN_SCALE if limits is not None else FRAME_SCALE
+            self.legend.set(f"{scale}  ·  {low:.3g} … {high:.3g}")
+        else:
+            self.legend.set(f"Мин. {low:.3g}    Макс. {high:.3g}    ● Агенты")
         if self.cell is not None:
             x, y = self.view.center(*self.cell)
             self.canvas.create_rectangle(x - 5, y - 5, x + 5, y + 5, outline=ACCENT, width=2)
@@ -393,19 +485,33 @@ class Viewer:
         self.inspect()
         self.schedule_render()
 
+    def _inspect_chemistry(self, frame: Frame) -> None:
+        selected = self.layers[self.layer.get()]
+        display = self.recording.layer_display.get(selected)
+        title = "Суммы по решётке"
+        if self.cell is not None:
+            x, y = self.cell
+            title = f"Клетка ({x}, {y})"
+        values = []
+        for name, field in frame.layers.items():
+            metadata = self.recording.layer_display.get(name)
+            unit = f" {metadata.unit}" if metadata is not None and metadata.unit else ""
+            value = field.sum() if self.cell is None else field[y, x]
+            values.append(f"{self._chemistry_label(name)}: {value:.5g}{unit}")
+        details = self._chemistry_label(selected)
+        if display is not None and display.description:
+            details += f"\n{display.description}"
+        self.chemistry_details.configure(state="normal")
+        self.chemistry_details.delete("1.0", "end")
+        self.chemistry_details.insert("1.0", "\n\n".join((title, details, "\n".join(values))))
+        self.chemistry_details.configure(state="disabled")
+
     def inspect(self) -> None:
         frame, identity = self.frame, self.identity
         if frame is None:
             return
         if self.recording.chemistry:
-            title = "Суммы по решётке"
-            if self.cell is not None:
-                x, y = self.cell
-                title = f"Клетка ({x}, {y})"
-                values = [f"{name}: {field[y, x]:.5g}" for name, field in frame.layers.items()]
-            else:
-                values = [f"{name}: {field.sum():.5g}" for name, field in frame.layers.items()]
-            self.chemistry_details.set("\n\n".join([title, "\n".join(values)]))
+            self._inspect_chemistry(frame)
             return
         self.genes.delete(*self.genes.get_children())
         self.lineage.delete(0, "end")
