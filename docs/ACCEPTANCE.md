@@ -178,6 +178,16 @@
   запуск без ошибок. Пороги, парный тест и границы вывода зафиксированы в
   `experiments/m06_evolution/PROTOCOL.md`.
 
+## M07 Ресурсные ниши
+
+- Резервуар v4 поддерживает две локальные цели с общим коэффициентом обмена.
+  Проверяются границы прямоугольника, версии и баланс обмена.
+- Сравниваются мозаика, перестановка предпочтений, однородная среда,
+  равные скорости и два старта из редкости. Порог локализации,
+  стабильность количества и доли потоков определены до приёмки.
+- Независимый повтор совпадает по метрикам, снимкам и дайджесту.
+  Границы вывода описаны в `experiments/m07_ecology/PROTOCOL.md`.
+
 ## Команды
 
 ```bash
@@ -196,6 +206,7 @@ python experiments/m03_reactor/reproduce.py --output runs/reactor-acceptance
 python experiments/m04_structure/reproduce.py --output runs/structure-acceptance
 python -m experiments.m05_replication.reproduce --output runs/replication-acceptance
 python -m experiments.m06_evolution.reproduce --jobs 4 --output runs/evolution-m06
+python -m experiments.m07_ecology.reproduce --jobs 4 --output runs/ecology-m07
 python -m experiments.s01_selection.reproduce --jobs 4 --output runs/selection
 python -m experiments.s01_selection.reproduce --replicate --jobs 4 --output runs/selection-replication
 ```

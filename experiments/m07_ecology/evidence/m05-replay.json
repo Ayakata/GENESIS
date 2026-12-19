@@ -1,0 +1,38 @@
+{
+  "max_abs_energy_error": 3.8198777474462986e-10,
+  "max_abs_matter_error": 3.8198777474462986e-10,
+  "metrics": {
+    "component_totals": {
+      "U": 4490.494101736047,
+      "V": 192.88505820704626
+    },
+    "energy_error": -3.8107828004285693e-10,
+    "exported_internal_energy": 7633.9525834359365,
+    "field_energy": 0.0,
+    "imported_internal_energy": 7149.411668725752,
+    "internal_energy": 4683.379159943093,
+    "matter": {
+      "q": 4683.379159943093
+    },
+    "matter_error": {
+      "q": -3.8107828004285693e-10
+    },
+    "matter_export": {
+      "q": 7633.9525834359365
+    },
+    "matter_import": {
+      "q": 7149.411668725752
+    },
+    "reaction_extents": {
+      "convert": 3.7234854889908147
+    },
+    "sink": 0.0,
+    "sink_total": 0.0,
+    "source": 0.0,
+    "source_total": 0.0,
+    "tick": 3600,
+    "total_energy": 4683.379159943093
+  },
+  "snapshot_count": 181,
+  "state_digest": "b275ff4d98e5743b4f076d7568ee0b634f3d7c3a6810c1a47f02763eb8fa489f"
+}

@@ -1,0 +1,33 @@
+{
+  "max_abs_energy_error": 1.8196715245721862e-09,
+  "max_abs_matter_error": 1.9099388737231493e-11,
+  "metrics": {
+    "component_totals": {
+      "F": 1003.0977101837739,
+      "I": 90.17341683503642,
+      "X": 350.5938400580893
+    },
+    "energy_error": 1.8196715245721862e-09,
+    "field_energy": 31.662529987798727,
+    "internal_energy": 530.9406737281622,
+    "matter": {
+      "u": 1534.0383839119359
+    },
+    "matter_error": {
+      "u": -1.9099388737231493e-11
+    },
+    "reaction_extents": {
+      "activate": 31.561643064601775,
+      "release": 31.560185876387884,
+      "turnover": 31.552923102519095
+    },
+    "sink": 31.6712499498814,
+    "sink_total": 75472.73593449603,
+    "source": 31.68,
+    "source_total": 76031.99999999824,
+    "tick": 2400,
+    "total_energy": 562.603203715961
+  },
+  "snapshot_count": 41,
+  "state_digest": "9ed0e3f1045138ea42b13853d33923339b210b37ae687c6dc2e4f4ba6ba69393"
+}

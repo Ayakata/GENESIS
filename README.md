@@ -142,6 +142,17 @@ Viewer требует Python с Tk и графическую сессию. Ст�
 `mutation_selection` затравка содержит только A, затем B появляется
 через ошибки копирования. [Протокол и контроли M06](experiments/m06_evolution/PROTOCOL.md)
 
+### Ресурсные ниши M07
+
+```powershell
+& .\.venv\Scripts\python.exe -m experiments.m07_ecology.reproduce --jobs 4 --output runs/ecology-m07
+& .\.venv\Scripts\python.exe -m genesis view --run runs/ecology-m07/87101-mosaic
+```
+
+Слои A и B показывают распределение вариантов. Для сравнения откройте
+`87101-swapped` с переставленными скоростями и `87101-uniform` с однородной
+подачей. [Протокол и контроли M07](experiments/m07_ecology/PROTOCOL.md)
+
 ### Агентный стенд
 
 Каталог результата должен отсутствовать: защита от перезаписи опытов. Код возврата

@@ -1,0 +1,103 @@
+chemistry_config_version: 4
+seed: 87105
+world:
+  width: 48
+  height: 24
+  boundary: closed
+run:
+  steps: 1200
+  snapshot_interval: 40
+energy:
+  initial:
+  - 0
+  - 0
+  diffusion: 0
+  source: 0
+  decay: 0
+components:
+  U:
+    composition: &id001
+      q: 1
+    energy: 1
+    diffusion: 0.12
+    initial:
+    - 0.5
+    - 0.5
+    reservoir:
+      target: 0.8
+      rate: 0.08
+      outside_target: 0.2
+      region:
+        x: 0
+        y: 0
+        width: 24
+        height: 24
+  W:
+    composition: *id001
+    energy: 1
+    diffusion: 0.12
+    initial:
+    - 0.5
+    - 0.5
+    reservoir:
+      target: 0.8
+      rate: 0.08
+      outside_target: 0.2
+      region:
+        x: 24
+        y: 0
+        width: 24
+        height: 24
+  A:
+    composition: *id001
+    energy: 1
+    diffusion: 0.04
+    initial:
+    - 0.019
+    - 0.021
+    reservoir:
+      target: 0
+      rate: 0.06
+  B:
+    composition: *id001
+    energy: 1
+    diffusion: 0.04
+    initial:
+    - 0.019
+    - 0.021
+    reservoir:
+      target: 0
+      rate: 0.06
+reactions:
+  use_U_A:
+    reactants:
+      U: 1
+      A: 1
+    products:
+      A: 2
+    rate: 0.19
+    kinetics: mass_action
+  use_U_B:
+    reactants:
+      U: 1
+      B: 1
+    products:
+      B: 2
+    rate: 0.19
+    kinetics: mass_action
+  use_W_A:
+    reactants:
+      W: 1
+      A: 1
+    products:
+      A: 2
+    rate: 0.19
+    kinetics: mass_action
+  use_W_B:
+    reactants:
+      W: 1
+      B: 1
+    products:
+      B: 2
+    rate: 0.19
+    kinetics: mass_action
