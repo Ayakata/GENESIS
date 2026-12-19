@@ -1,0 +1,109 @@
+{
+  "provenance": {
+    "backend": "numpy-cpu-float64",
+    "dependencies": {
+      "PyYAML": "6.0.3",
+      "numpy": "2.3.5"
+    },
+    "git_commit": "46fbc73058b8630a127e6c626d171aa12e921c73",
+    "git_dirty": false,
+    "machine": "AMD64",
+    "package_version": "0.1.0",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.12.7 (tags/v3.12.7:0b05ead, Oct  1 2024, 03:06:41) [MSC v.1941 64 bit (AMD64)]",
+    "rng": "PCG64/SeedSequence.spawn-v1",
+    "source_sha256": "dfc79f7731aaf7662f7fb23e89bcca37abaaff4f534115afa5aec957885426b0"
+  },
+  "results": {
+    "m08": {
+      "checked_layers": {
+        "\u041a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442 M": {
+          "display": {
+            "description": "\u041e\u0431\u0440\u0430\u0437\u0443\u0435\u0442\u0441\u044f \u043f\u0440\u0438 \u0432\u0441\u0442\u0440\u0435\u0447\u0435 A \u0438 B \u0438 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e \u0437\u0430\u043c\u0435\u0434\u043b\u044f\u0435\u0442 \u0434\u0438\u0444\u0444\u0443\u0437\u0438\u044e \u043c\u0430\u0440\u043a\u0435\u0440\u0430 P.",
+            "label": "\u041c\u0430\u0442\u0435\u0440\u0438\u0430\u043b \u0433\u0440\u0430\u043d\u0438\u0446\u044b",
+            "unit": "\u0443\u0441\u043b. \u0435\u0434. \u043a\u043e\u043c\u043f\u043b\u0435\u043a\u0441\u0430"
+          },
+          "range": [
+            0.0,
+            3.4081032407228373
+          ]
+        },
+        "\u041a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442 P": {
+          "display": {
+            "description": "\u0420\u0430\u0441\u043f\u0440\u043e\u0441\u0442\u0440\u0430\u043d\u044f\u0435\u0442\u0441\u044f \u0438\u0437 \u0446\u0435\u043d\u0442\u0440\u0430. \u041f\u043e \u044d\u0442\u043e\u043c\u0443 \u043f\u043e\u043b\u044e \u0432\u0438\u0434\u043d\u043e, \u0443\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u043b\u0438 \u0435\u0433\u043e \u0433\u0440\u0430\u043d\u0438\u0446\u0430.",
+            "label": "\u041f\u0430\u0441\u0441\u0438\u0432\u043d\u044b\u0439 \u043c\u0430\u0440\u043a\u0435\u0440",
+            "unit": "\u0443\u0441\u043b. \u0435\u0434. \u043c\u0430\u0440\u043a\u0435\u0440\u0430"
+          },
+          "range": [
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "exact_metrics_digest_and_snapshots": true,
+      "saved_ranges_match_scan": true,
+      "snapshot_count": 61,
+      "state_digest": "f72a3c82fe5e33de3cd8c0ead38ef0ed1c390fb768b392c5636dc3d00c0dfc95"
+    },
+    "m09": {
+      "checked_layers": {
+        "\u041a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442 O": {
+          "display": {
+            "description": "\u041f\u0440\u0438\u0451\u043c\u043d\u0438\u043a \u043f\u0435\u0440\u0435\u0445\u043e\u0434\u0438\u0442 \u0432 \u044d\u0442\u043e \u0441\u043e\u0441\u0442\u043e\u044f\u043d\u0438\u0435 \u0432 \u043f\u0440\u0438\u0441\u0443\u0442\u0441\u0442\u0432\u0438\u0438 \u0441\u0438\u0433\u043d\u0430\u043b\u0430 S.",
+            "label": "\u041e\u0442\u043a\u043b\u0438\u043a \u043f\u0440\u0438\u0451\u043c\u043d\u0438\u043a\u0430",
+            "unit": "\u0443\u0441\u043b. \u0435\u0434. \u0432\u0435\u0449\u0435\u0441\u0442\u0432\u0430"
+          },
+          "range": [
+            0.0,
+            0.90736088573697
+          ]
+        },
+        "\u041a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442 S": {
+          "display": {
+            "description": "\u041e\u0431\u0440\u0430\u0437\u0443\u0435\u0442\u0441\u044f \u0442\u0430\u043c, \u0433\u0434\u0435 \u0435\u0441\u0442\u044c X, \u0438 \u0434\u0438\u0444\u0444\u0443\u043d\u0434\u0438\u0440\u0443\u0435\u0442 \u043a \u043e\u0431\u043b\u0430\u0441\u0442\u0438 \u0441\u0447\u0438\u0442\u044b\u0432\u0430\u043d\u0438\u044f.",
+            "label": "\u041c\u043e\u0431\u0438\u043b\u044c\u043d\u044b\u0439 \u0441\u0438\u0433\u043d\u0430\u043b",
+            "unit": "\u0443\u0441\u043b. \u0435\u0434. \u0432\u0435\u0449\u0435\u0441\u0442\u0432\u0430"
+          },
+          "range": [
+            0.0,
+            3.3572252475885556
+          ]
+        },
+        "\u041a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442 X": {
+          "display": {
+            "description": "\u0412\u043e\u0437\u043d\u0438\u043a\u0430\u0435\u0442 \u043f\u043e\u0441\u043b\u0435 \u0438\u043c\u043f\u0443\u043b\u044c\u0441\u0430 T. \u041e\u0431\u0440\u0430\u0442\u043d\u0430\u044f \u0441\u0432\u044f\u0437\u044c \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 X \u043f\u043e\u0441\u043b\u0435 \u0437\u0430\u0442\u0443\u0445\u0430\u043d\u0438\u044f T.",
+            "label": "\u0417\u0430\u043f\u0438\u0441\u0430\u043d\u043d\u043e\u0435 \u0441\u043e\u0441\u0442\u043e\u044f\u043d\u0438\u0435",
+            "unit": "\u0443\u0441\u043b. \u0435\u0434. \u0432\u0435\u0449\u0435\u0441\u0442\u0432\u0430"
+          },
+          "range": [
+            0.0,
+            0.8907206944411437
+          ]
+        }
+      },
+      "exact_metrics_digest_and_snapshots": true,
+      "saved_ranges_match_scan": true,
+      "snapshot_count": 121,
+      "state_digest": "64f04282d331ab97f7b9a094f69092f4178b06d74476828bd1d4caf9da1b78d9"
+    },
+    "m10": {
+      "checked_layers": {
+        "\u041a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442 B": {
+          "display": {
+            "description": "\u041f\u0440\u0435\u0432\u0440\u0430\u0449\u0430\u0435\u0442 W \u0432 B \u0431\u044b\u0441\u0442\u0440\u0435\u0435, \u0447\u0435\u043c \u043f\u0440\u0435\u0432\u0440\u0430\u0449\u0430\u0435\u0442 U \u0432 B.",
+            "label": "\u0412\u0430\u0440\u0438\u0430\u043d\u0442 \u0441 \u043f\u0440\u0435\u0434\u043f\u043e\u0447\u0442\u0435\u043d\u0438\u0435\u043c W",
+            "unit": "\u0443\u0441\u043b. \u0435\u0434. \u0432\u0435\u0449\u0435\u0441\u0442\u0432\u0430"
+          },
+          "range": [
+            1.752772326085138e-06,
+            0.2194235992265894
+          ]
+        }
+      },
+      "exact_metrics_digest_and_snapshots": true,
+      "saved_ranges_match_scan": true,
+      "snapshot_count": 37,
+      "state_digest": "2dc099e7207d7b61c3292893698f27c17b6f141a6dbaf14bae6258bddd708ad0"
+    }
+  }
+}
