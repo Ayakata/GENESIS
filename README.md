@@ -179,6 +179,20 @@ Viewer требует Python с Tk и графическую сессию. Ст�
 `python -m experiments.m09_memory_signal.reproduce --jobs 4 --output runs/memory-signal-m09`.
 [Отчёт и графики M09](experiments/m09_memory_signal/evidence/REPORT.md)
 
+### Поиск необычных траекторий M10
+
+```powershell
+& .\.venv\Scripts\python.exe -m genesis discover --plan configs/discovery_m10.yaml --output runs/discovery-m10 --jobs 4
+& .\.venv\Scripts\python.exe -m genesis view --run runs/discovery-m10/runs/strong-opposed-off/seed-90201
+```
+
+Лаборатория ранжирует миры по новизне траекторий и повторяет
+выбранные миры на новых seed. Для каждого проверяемого события
+она меняет по одной оси за раз. В `report.json` сохраняются
+ранжирование, покрытие событий и результаты всех парных проверок.
+В Viewer сравните начало и конец слоя «Компонент B».
+[Отчёт и график M10](experiments/m10_discovery/evidence/REPORT.md)
+
 ### Агентный стенд
 
 Каталог результата должен отсутствовать: защита от перезаписи опытов. Код возврата

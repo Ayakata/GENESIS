@@ -218,6 +218,21 @@
   повтор совпадает по метрикам, дайджесту и кадрам.
   Численные пороги приведены в `experiments/m09_memory_signal/PROTOCOL.md`.
 
+## M10 Open-ended Evolution Lab
+
+- План поиска проверяет существование параметров, уникальность их
+  адресов и раздельность поисковых и отложенных seed. Неверный план
+  отклоняется до запуска.
+- Новизна определяется по расстоянию между траекториями. Каждый
+  следующий мир сравнивается с обновлённым архивом. Порядок при
+  равных баллах стабилен.
+- События получают воспроизводимые метки. Гипотеза проверяется
+  сравнением на отложенных seed с заменой ровно одной оси.
+  Результаты всех пар сохраняются в отчёте. Воспроизведение
+  проверяется при разном числе рабочих потоков.
+- Численные пороги и границы эксперимента указаны в
+  `experiments/m10_discovery/PROTOCOL.md`.
+
 ## Команды
 
 ```bash
@@ -239,6 +254,7 @@ python -m experiments.m06_evolution.reproduce --jobs 4 --output runs/evolution-m
 python -m experiments.m07_ecology.reproduce --jobs 4 --output runs/ecology-m07
 python -m experiments.m08_compartments.reproduce --jobs 4 --output runs/compartments-m08
 python -m experiments.m09_memory_signal.reproduce --jobs 4 --output runs/memory-signal-m09
+python -m genesis discover --plan configs/discovery_m10.yaml --output runs/discovery-m10 --jobs 4
 python -m experiments.s01_selection.reproduce --jobs 4 --output runs/selection
 python -m experiments.s01_selection.reproduce --replicate --jobs 4 --output runs/selection-replication
 ```

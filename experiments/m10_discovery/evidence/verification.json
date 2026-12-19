@@ -1,0 +1,200 @@
+{
+  "balance": {
+    "max_abs_energy_error": 1.4665602066088468e-11,
+    "max_abs_matter_error": 1.4665602066088468e-11
+  },
+  "exact_report": true,
+  "heldout_runs": 30,
+  "passed": true,
+  "primary_provenance": {
+    "backend": "numpy-cpu-float64",
+    "dependencies": {
+      "PyYAML": "6.0.3",
+      "numpy": "2.3.5"
+    },
+    "git_commit": "77bdb7a8842949b2b9f2ec065f2b8c6105337a6d",
+    "git_dirty": false,
+    "machine": "AMD64",
+    "package_version": "0.1.0",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.12.7 (tags/v3.12.7:0b05ead, Oct  1 2024, 03:06:41) [MSC v.1941 64 bit (AMD64)]",
+    "rng": "PCG64/SeedSequence.spawn-v1",
+    "source_sha256": "e39fd6879d168477272694587ba61680d885a7df6eaa7b36c75eea3abe37474f"
+  },
+  "ranking": [
+    [
+      "strong-opposed-off",
+      0.7298166000601456
+    ],
+    [
+      "uniform-opposed-off",
+      0.5231725146700177
+    ],
+    [
+      "strong-flat-off",
+      0.5780292192378971
+    ],
+    [
+      "uniform-aligned-off",
+      0.4193092062565628
+    ]
+  ],
+  "repeat_provenance": {
+    "backend": "numpy-cpu-float64",
+    "dependencies": {
+      "PyYAML": "6.0.3",
+      "numpy": "2.3.5"
+    },
+    "git_commit": "aa3e720fb3cf0e6bec1943940a41473581d3cc45",
+    "git_dirty": false,
+    "machine": "AMD64",
+    "package_version": "0.1.0",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.12.7 (tags/v3.12.7:0b05ead, Oct  1 2024, 03:06:41) [MSC v.1941 64 bit (AMD64)]",
+    "rng": "PCG64/SeedSequence.spawn-v1",
+    "source_sha256": "e39fd6879d168477272694587ba61680d885a7df6eaa7b36c75eea3abe37474f"
+  },
+  "replayed_worlds": {
+    "strong-opposed-off": true,
+    "uniform-opposed-off": true
+  },
+  "search_runs": 54,
+  "supported": [
+    {
+      "axis": "supply_contrast",
+      "control": "uniform-opposed-off",
+      "event": "spatial_sorting",
+      "heldout_ticks": {
+        "90201": [
+          540,
+          null
+        ],
+        "90202": [
+          540,
+          null
+        ],
+        "90203": [
+          540,
+          null
+        ],
+        "90204": [
+          540,
+          null
+        ],
+        "90205": [
+          540,
+          null
+        ],
+        "90206": [
+          540,
+          null
+        ]
+      },
+      "prediction": "event persists on new seeds and is absent under ablation",
+      "supported": true,
+      "world": "strong-opposed-off"
+    },
+    {
+      "axis": "supply_contrast",
+      "control": "uniform-opposed-off",
+      "event": "spatial_reversal",
+      "heldout_ticks": {
+        "90201": [
+          60,
+          null
+        ],
+        "90202": [
+          60,
+          null
+        ],
+        "90203": [
+          60,
+          null
+        ],
+        "90204": [
+          60,
+          null
+        ],
+        "90205": [
+          60,
+          null
+        ],
+        "90206": [
+          60,
+          null
+        ]
+      },
+      "prediction": "event persists on new seeds and is absent under ablation",
+      "supported": true,
+      "world": "strong-opposed-off"
+    },
+    {
+      "axis": "initial_gradient",
+      "control": "strong-flat-off",
+      "event": "spatial_reversal",
+      "heldout_ticks": {
+        "90201": [
+          60,
+          null
+        ],
+        "90202": [
+          60,
+          null
+        ],
+        "90203": [
+          60,
+          null
+        ],
+        "90204": [
+          60,
+          null
+        ],
+        "90205": [
+          60,
+          null
+        ],
+        "90206": [
+          60,
+          null
+        ]
+      },
+      "prediction": "event persists on new seeds and is absent under ablation",
+      "supported": true,
+      "world": "strong-opposed-off"
+    },
+    {
+      "axis": "supply_contrast",
+      "control": "uniform-flat-off",
+      "event": "spatial_sorting",
+      "heldout_ticks": {
+        "90201": [
+          540,
+          null
+        ],
+        "90202": [
+          540,
+          null
+        ],
+        "90203": [
+          540,
+          null
+        ],
+        "90204": [
+          540,
+          null
+        ],
+        "90205": [
+          540,
+          null
+        ],
+        "90206": [
+          540,
+          null
+        ]
+      },
+      "prediction": "event persists on new seeds and is absent under ablation",
+      "supported": true,
+      "world": "strong-flat-off"
+    }
+  ]
+}
