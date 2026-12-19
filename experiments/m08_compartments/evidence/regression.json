@@ -1,0 +1,51 @@
+{
+  "provenance": {
+    "backend": "numpy-cpu-float64",
+    "dependencies": {
+      "PyYAML": "6.0.3",
+      "numpy": "2.3.5"
+    },
+    "git_commit": "991acedaa4e69ee78180d8f3a1fa63c70b66779c",
+    "git_dirty": false,
+    "machine": "AMD64",
+    "package_version": "0.1.0",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.12.7 (tags/v3.12.7:0b05ead, Oct  1 2024, 03:06:41) [MSC v.1941 64 bit (AMD64)]",
+    "rng": "PCG64/SeedSequence.spawn-v1",
+    "source_sha256": "329118eed95f2b8684987847eb0df193135ca6e851a89009d87f492f08ada3a9"
+  },
+  "results": {
+    "v1": {
+      "config_sha256": "18d41f77bcbb6fe712d359c30f6dfdb2706f841ce46d6d1c2b625b541ef648bf",
+      "exact": true,
+      "reference_commit": "81e1e25b710f2d50efadccd4680e244054b8443b",
+      "ruleset": "lattice-chemistry-v1",
+      "snapshot_count": 13,
+      "state_digest": "359792d21ec51ee29048a2580f45842cbd59ab86207d871185e7f2a8794d2463"
+    },
+    "v2": {
+      "config_sha256": "79dba57df7a1ce646c26d71ee0e9cfb8496f18a2145e77a0d1b48907e134c808",
+      "exact": true,
+      "reference_commit": "81e1e25b710f2d50efadccd4680e244054b8443b",
+      "ruleset": "lattice-chemistry-v2",
+      "snapshot_count": 41,
+      "state_digest": "9ed0e3f1045138ea42b13853d33923339b210b37ae687c6dc2e4f4ba6ba69393"
+    },
+    "v3": {
+      "config_sha256": "2b6d9a7d489416f1c6f9214cfa7c47089b9d02db364515185a382a0dbbc529a6",
+      "exact": true,
+      "reference_commit": "81e1e25b710f2d50efadccd4680e244054b8443b",
+      "ruleset": "lattice-chemistry-v3",
+      "snapshot_count": 181,
+      "state_digest": "b275ff4d98e5743b4f076d7568ee0b634f3d7c3a6810c1a47f02763eb8fa489f"
+    },
+    "v4": {
+      "config_sha256": "31336bc9aa5dbbabb9734d7ccb46226a7e5d3bf0952d4784c30d1516087e28fa",
+      "exact": true,
+      "reference_commit": "81e1e25b710f2d50efadccd4680e244054b8443b",
+      "ruleset": "lattice-chemistry-v4",
+      "snapshot_count": 31,
+      "state_digest": "f1ad0056310940b0f3e21c5979051fc68857387d8b6bcc860100aba9b823cf68"
+    }
+  }
+}

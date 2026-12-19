@@ -153,6 +153,19 @@ Viewer требует Python с Tk и графическую сессию. Ст�
 `87101-swapped` с переставленными скоростями и `87101-uniform` с однородной
 подачей. [Протокол и контроли M07](experiments/m07_ecology/PROTOCOL.md)
 
+### Границы и компартменты M08
+
+```powershell
+& .\.venv\Scripts\python.exe -m genesis reactor --config configs/compartment.yaml --output runs/compartment-demo
+& .\.venv\Scripts\python.exe -m genesis view --run runs/compartment-demo
+```
+
+Слой «Компонент M» показывает, как из нулевого поля собирается
+замкнутая граница. Слой «Компонент P» показывает удерживаемый маркер.
+Для всей серии с контролями используйте
+`python -m experiments.m08_compartments.reproduce --jobs 4 --output runs/compartments-m08`.
+[Отчёт и графики M08](experiments/m08_compartments/evidence/REPORT.md)
+
 ### Агентный стенд
 
 Каталог результата должен отсутствовать: защита от перезаписи опытов. Код возврата

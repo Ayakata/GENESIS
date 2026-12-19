@@ -188,6 +188,21 @@
 - Независимый повтор совпадает по метрикам, снимкам и дайджесту.
   Границы вывода описаны в `experiments/m07_ecology/PROTOCOL.md`.
 
+## M08 Границы и компартменты
+
+- Транспорт v5 использует симметричный вес каждого ребра от поля
+  в начале тика. Проверяются сохранение суммы, неотрицательность,
+  вырожденные размеры, периодичность и единичная проницаемость.
+- Отсутствие границы в начальном состоянии и её замыкание до тика 50
+  проверяются на трёх порогах плотности. Площадь и перекрытие интерьера,
+  потоки оборота и удержание маркера должны оставаться в пределах
+  протокола на отрезке 300–600.
+- Контроли включают прозрачную границу, локальный проём, отключение
+  сборки и однородную подачу. Для каждой пары проверяются геометрия,
+  транспорт и баланс. Повтор совпадает по метрикам, дайджесту и кадрам.
+- Полные численные критерии и ограничения указаны в
+  `experiments/m08_compartments/PROTOCOL.md`.
+
 ## Команды
 
 ```bash
@@ -207,6 +222,7 @@ python experiments/m04_structure/reproduce.py --output runs/structure-acceptance
 python -m experiments.m05_replication.reproduce --output runs/replication-acceptance
 python -m experiments.m06_evolution.reproduce --jobs 4 --output runs/evolution-m06
 python -m experiments.m07_ecology.reproduce --jobs 4 --output runs/ecology-m07
+python -m experiments.m08_compartments.reproduce --jobs 4 --output runs/compartments-m08
 python -m experiments.s01_selection.reproduce --jobs 4 --output runs/selection
 python -m experiments.s01_selection.reproduce --replicate --jobs 4 --output runs/selection-replication
 ```
