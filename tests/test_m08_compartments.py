@@ -57,6 +57,7 @@ def test_v5_config_rejects_invalid_permeability_and_regions(issue):
 
 def test_ellipse_initial_and_reservoir_fields_use_cell_centres():
     raw = configuration(1, "sealed")
+    raw.pop("display", None)
     raw.update(reactions={}, components={"A": raw["components"]["A"]})
     raw["components"]["A"].update(initial=[0.6, 0.6], diffusion=0, outside=0.1)
     reactor = Reactor(parse_reactor_config(yaml.safe_dump(raw)))
@@ -72,6 +73,7 @@ def test_ellipse_initial_and_reservoir_fields_use_cell_centres():
 
 def test_transport_uses_tick_start_barrier_before_its_reservoir_update():
     raw = configuration(1, "sealed")
+    raw.pop("display", None)
     raw["world"].update(width=2, height=1)
     raw["reactions"] = {}
     raw["components"] = {
