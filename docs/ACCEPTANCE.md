@@ -168,6 +168,16 @@
 - Пределы вывода и пороги наблюдения описаны в
   `experiments/m05_replication/PROTOCOL.md`.
 
+## M06 Наследственность и отбор
+
+- В общем реакторе измеряется продукция двух вариантов. Перестановка скоростей
+  меняет доминирующий вариант, при равных скоростях доля метки стабильна.
+- Родительские и дочерние очаги связываются по снимкам. Сохранение доминирующего
+  варианта проверяется через 120 тиков после разделения.
+- Сравниваются ошибки копирования при разных и равных скоростях, а также
+  запуск без ошибок. Пороги, парный тест и границы вывода зафиксированы в
+  `experiments/m06_evolution/PROTOCOL.md`.
+
 ## Команды
 
 ```bash
@@ -185,6 +195,7 @@ python experiments/s01_correctness/reproduce.py --output runs/correctness-accept
 python experiments/m03_reactor/reproduce.py --output runs/reactor-acceptance
 python experiments/m04_structure/reproduce.py --output runs/structure-acceptance
 python -m experiments.m05_replication.reproduce --output runs/replication-acceptance
+python -m experiments.m06_evolution.reproduce --jobs 4 --output runs/evolution-m06
 python -m experiments.s01_selection.reproduce --jobs 4 --output runs/selection
 python -m experiments.s01_selection.reproduce --replicate --jobs 4 --output runs/selection-replication
 ```

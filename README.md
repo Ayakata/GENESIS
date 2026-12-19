@@ -131,6 +131,17 @@ Viewer требует Python с Tk и графическую сессию. Ст�
 дочерних пятен по связности, времени жизни и сходству формы.
 [Протокол и контроли M05](experiments/m05_replication/PROTOCOL.md)
 
+### Наследуемые варианты M06
+
+```powershell
+& .\.venv\Scripts\python.exe -m experiments.m06_evolution.reproduce --jobs 4 --output runs/evolution-m06
+& .\.venv\Scripts\python.exe -m genesis view --run runs/evolution-m06/86101-mutation_selection
+```
+
+Слои «Компонент A» и «Компонент B» показывают варианты. В серии
+`mutation_selection` затравка содержит только A, затем B появляется
+через ошибки копирования. [Протокол и контроли M06](experiments/m06_evolution/PROTOCOL.md)
+
 ### Агентный стенд
 
 Каталог результата должен отсутствовать: защита от перезаписи опытов. Код возврата
