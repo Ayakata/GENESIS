@@ -1,0 +1,41 @@
+chemistry_config_version: 4
+seed: 90101
+world: {width: 48, height: 24, boundary: closed}
+run: {steps: 720, snapshot_interval: 20}
+energy: {initial: [0, 0], diffusion: 0, source: 0, decay: 0}
+components:
+  U:
+    composition: {q: 1}
+    energy: 1
+    diffusion: 0.12
+    initial: [0.5, 0.5]
+    initial_region: &left {x: 0, y: 0, width: 24, height: 24}
+    outside: 0.5
+    reservoir: {target: 0.5, rate: 0.01, region: *left, outside_target: 0.5}
+  W:
+    composition: {q: 1}
+    energy: 1
+    diffusion: 0.12
+    initial: [0.5, 0.5]
+    initial_region: &right {x: 24, y: 0, width: 24, height: 24}
+    outside: 0.5
+    reservoir: {target: 0.5, rate: 0.01, region: *right, outside_target: 0.5}
+  A:
+    composition: {q: 1}
+    energy: 1
+    diffusion: 0.04
+    initial: [0.03762, 0.04158]
+    reservoir: {target: 0, rate: 0.06}
+  B:
+    composition: {q: 1}
+    energy: 1
+    diffusion: 0.04
+    initial: [0.00038, 0.00042]
+    reservoir: {target: 0, rate: 0.06}
+reactions:
+  use_U_A: {reactants: {U: 1, A: 1}, products: {A: 2}, rate: 0.32, kinetics: mass_action}
+  use_U_B: {reactants: {U: 1, B: 1}, products: {B: 2}, rate: 0.06, kinetics: mass_action}
+  use_W_A: {reactants: {W: 1, A: 1}, products: {A: 2}, rate: 0.06, kinetics: mass_action}
+  use_W_B: {reactants: {W: 1, B: 1}, products: {B: 2}, rate: 0.32, kinetics: mass_action}
+  switch_A: {reactants: {A: 1}, products: {B: 1}, rate: 0}
+  switch_B: {reactants: {B: 1}, products: {A: 1}, rate: 0}

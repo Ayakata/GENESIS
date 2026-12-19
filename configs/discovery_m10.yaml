@@ -1,0 +1,38 @@
+version: 1
+base: discovery_reactor.yaml
+components: [A, B]
+split: 24
+search_seeds: [90101, 90102, 90103]
+heldout_seeds: [90201, 90202, 90203, 90204, 90205, 90206]
+top: 4
+axes:
+  - name: supply_contrast
+    reference: uniform
+    paths:
+      - components.U.reservoir.target
+      - components.U.reservoir.outside_target
+      - components.W.reservoir.target
+      - components.W.reservoir.outside_target
+    levels:
+      uniform: [0.5, 0.5, 0.5, 0.5]
+      moderate: [0.62, 0.38, 0.62, 0.38]
+      strong: [0.8, 0.2, 0.8, 0.2]
+  - name: initial_gradient
+    reference: flat
+    paths:
+      - components.U.initial.0
+      - components.U.initial.1
+      - components.U.outside
+      - components.W.initial.0
+      - components.W.initial.1
+      - components.W.outside
+    levels:
+      flat: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+      opposed: [0.05, 0.05, 0.95, 0.05, 0.05, 0.95]
+      aligned: [0.8, 0.8, 0.2, 0.8, 0.8, 0.2]
+  - name: switching
+    reference: "off"
+    paths: [reactions.switch_A.rate, reactions.switch_B.rate]
+    levels:
+      "off": [0, 0]
+      "on": [0.02, 0.02]

@@ -68,6 +68,10 @@ def main(argv: list[str] | None = None) -> int:
     reactor = sub.add_parser("reactor", help="run a configured digital chemistry experiment")
     reactor.add_argument("--config", type=Path, required=True)
     reactor.add_argument("--output", type=Path, required=True)
+    discovery = sub.add_parser("discover", help="search for novel trajectories and run ablations")
+    discovery.add_argument("--plan", type=Path, required=True)
+    discovery.add_argument("--output", type=Path, required=True)
+    discovery.add_argument("--jobs", type=int, default=1)
     args = parser.parse_args(argv)
     logging.basicConfig(level=args.log_level, format="%(levelname)s %(name)s: %(message)s")
     try:
@@ -127,6 +131,10 @@ def main(argv: list[str] | None = None) -> int:
             from genesis.lab.reactor import run_reactor
 
             print(json.dumps(run_reactor(args.config, args.output), indent=2, allow_nan=False))
+        elif args.command == "discover":
+            from genesis.lab.discovery import discover
+
+            print(json.dumps(discover(args.plan, args.output, jobs=args.jobs), indent=2))
         else:
             print(
                 json.dumps(
