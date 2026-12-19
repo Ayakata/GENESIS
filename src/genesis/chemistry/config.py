@@ -9,7 +9,13 @@ from typing import Any
 
 from genesis.config import ConfigError, parse_yaml_mapping
 
-from . import CONFIG_VERSION, RESERVOIR_RULESET, RULESET, SPATIAL_RULESET
+from . import (
+    CONFIG_VERSION,
+    REGIONAL_RESERVOIR_RULESET,
+    RESERVOIR_RULESET,
+    RULESET,
+    SPATIAL_RULESET,
+)
 
 
 @dataclass(frozen=True)
@@ -35,6 +41,8 @@ class Component:
     outside: float = 0.0
     reservoir_target: float = 0.0
     reservoir_rate: float = 0.0
+    reservoir_region: Region | None = None
+    reservoir_outside_target: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -66,7 +74,9 @@ class ReactorConfig:
 
     @property
     def ruleset(self) -> str:
-        return (RULESET, SPATIAL_RULESET, RESERVOIR_RULESET)[self.chemistry_config_version - 1]
+        return (RULESET, SPATIAL_RULESET, RESERVOIR_RULESET, REGIONAL_RESERVOIR_RULESET)[
+            self.chemistry_config_version - 1
+        ]
 
 
 def _object(raw: object, keys: str, label: str, optional: str = "") -> dict[str, Any]:
@@ -128,13 +138,27 @@ def _region(raw: object, width: int, height: int, label: str) -> Region:
 
 
 def _component(name: str, raw: object, version: int, width: int, height: int) -> Component:
-    optional = ("", "initial_region", "initial_region outside reservoir")[version - 1]
+    optional = (
+        "",
+        "initial_region",
+        "initial_region outside reservoir",
+        "initial_region outside reservoir",
+    )[version - 1]
     row = _object(raw, "composition energy diffusion initial", name, optional)
     if "outside" in row and "initial_region" not in row:
         raise ConfigError(f"{name}.outside requires initial_region")
     reservoir = (
-        _object(row["reservoir"], "target rate", f"{name}.reservoir") if "reservoir" in row else {}
+        _object(
+            row["reservoir"],
+            "target rate",
+            f"{name}.reservoir",
+            "region outside_target" if version >= 4 else "",
+        )
+        if "reservoir" in row
+        else {}
     )
+    if ("region" in reservoir) != ("outside_target" in reservoir):
+        raise ConfigError(f"{name}.reservoir requires region and outside_target together")
     return Component(
         name,
         _terms(row["composition"], name),
@@ -147,6 +171,10 @@ def _component(name: str, raw: object, version: int, width: int, height: int) ->
         _number(row.get("outside", 0), 1_000.0, f"{name}.outside"),
         _number(reservoir.get("target", 0), 1_000.0, f"{name}.reservoir.target"),
         _number(reservoir.get("rate", 0), 1.0, f"{name}.reservoir.rate"),
+        _region(reservoir["region"], width, height, f"{name}.reservoir.region")
+        if "region" in reservoir
+        else None,
+        _number(reservoir.get("outside_target", 0), 1_000.0, f"{name}.reservoir.outside_target"),
     )
 
 

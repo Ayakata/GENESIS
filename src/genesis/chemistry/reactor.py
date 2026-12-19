@@ -98,6 +98,14 @@ class Reactor:
         self.initial_energy = self.total_energy()
         self.added = np.zeros(len(config.components), dtype=np.float64)
         self.removed = np.zeros_like(self.added)
+        self.reservoir_targets: list[float | FloatField] = []
+        for component in config.components:
+            if component.reservoir_region is None:
+                self.reservoir_targets.append(component.reservoir_target)
+            else:
+                target = np.full(shape, component.reservoir_outside_target, dtype=np.float64)
+                target[component.reservoir_region.slices] = component.reservoir_target
+                self.reservoir_targets.append(target)
 
     def matter(self) -> FloatField:
         return np.asarray(self.composition @ self.quantities.sum(axis=(1, 2)), dtype=np.float64)
@@ -162,7 +170,7 @@ class Reactor:
                 )
             if component.reservoir_rate:
                 field = self.quantities[idx]
-                delta = component.reservoir_rate * (component.reservoir_target - field)
+                delta = component.reservoir_rate * (self.reservoir_targets[idx] - field)
                 self.added[idx] += float(np.maximum(delta, 0).sum())
                 self.removed[idx] += float(np.maximum(-delta, 0).sum())
                 field += delta
