@@ -1,0 +1,159 @@
+chemistry_config_version: 5
+seed: 89103
+world:
+  width: 57
+  height: 17
+  boundary: closed
+run:
+  steps: 1200
+  snapshot_interval: 10
+energy:
+  initial:
+  - 0
+  - 0
+  diffusion: 0
+  source: 0
+  decay: 0
+components:
+  A:
+    composition:
+      a: 1
+    energy: 1
+    diffusion: 0
+    initial:
+    - 0.96
+    - 1.04
+    initial_region: &id001
+      x: 10
+      y: 5
+      width: 5
+      height: 7
+  X:
+    composition:
+      a: 1
+    energy: 1
+    diffusion: 0
+    initial:
+    - 0
+    - 0
+  T:
+    composition:
+      t: 1
+    energy: 1
+    diffusion: 0
+    initial:
+    - 0
+    - 0
+    initial_region: *id001
+  D:
+    composition:
+      t: 1
+    energy: 1
+    diffusion: 0
+    initial:
+    - 1.2
+    - 1.2
+    initial_region: *id001
+  Q:
+    composition:
+      q: 1
+    energy: 1
+    diffusion: 0
+    initial:
+    - 1
+    - 1
+    initial_region: *id001
+    reservoir:
+      target: 1
+      rate: 0.25
+      region: *id001
+      outside_target: 0
+  S:
+    composition:
+      q: 1
+    energy: 1
+    diffusion: 0.24
+    initial:
+    - 0
+    - 0
+  R:
+    composition:
+      r: 1
+    energy: 1
+    diffusion: 0
+    initial:
+    - 1
+    - 1
+    initial_region:
+      x: 23
+      y: 5
+      width: 27
+      height: 7
+  O:
+    composition:
+      r: 1
+    energy: 1
+    diffusion: 0
+    initial:
+    - 0
+    - 0
+reactions:
+  write:
+    reactants:
+      A: 1
+      T: 1
+    products:
+      X: 1
+      D: 1
+    rate: 0.65
+    kinetics: mass_action
+  pulse_decay:
+    reactants:
+      T: 1
+    products:
+      D: 1
+    rate: 0.25
+  feedback:
+    reactants:
+      A: 1
+      X: 2
+    products:
+      X: 3
+    rate: 0.9
+    kinetics: mass_action
+  forget:
+    reactants:
+      X: 1
+    products:
+      A: 1
+    rate: 0.12
+  emit:
+    reactants:
+      Q: 1
+      X: 1
+    products:
+      S: 1
+      X: 1
+    rate: 0.14
+    kinetics: mass_action
+  signal_decay:
+    reactants:
+      S: 1
+    products:
+      Q: 1
+    rate: 0.005
+  sense:
+    reactants:
+      R: 1
+      S: 1
+    products:
+      O: 1
+      S: 1
+    rate: 0.65
+    kinetics: mass_action
+  relax:
+    reactants:
+      O: 1
+    products:
+      R: 1
+    rate: 0.04

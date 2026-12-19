@@ -203,6 +203,21 @@
 - Полные численные критерии и ограничения указаны в
   `experiments/m08_compartments/PROTOCOL.md`.
 
+## M09 Память и сигнализация
+
+- Сильный импульс переводит источник в устойчивое состояние.
+  На всём позднем отрезке одновременно продолжаются усиление и
+  распад состояния. Проверяется затухание импульса и отсутствие
+  импорта его вещества. Слабый импульс и выключение обратной
+  связи дают временный след.
+- Удалённые окна пересекают порог отклика по порядку расстояний.
+  Отключение образования сигнала, диффузии и считывания по отдельности
+  устраняет отклик. Попарное сравнение проверяет сохранение памяти,
+  а при отключении считывания — также и самого сигнала.
+- Все условия проверяют баланс вещества и энергии. Независимый
+  повтор совпадает по метрикам, дайджесту и кадрам.
+  Численные пороги приведены в `experiments/m09_memory_signal/PROTOCOL.md`.
+
 ## Команды
 
 ```bash
@@ -223,6 +238,7 @@ python -m experiments.m05_replication.reproduce --output runs/replication-accept
 python -m experiments.m06_evolution.reproduce --jobs 4 --output runs/evolution-m06
 python -m experiments.m07_ecology.reproduce --jobs 4 --output runs/ecology-m07
 python -m experiments.m08_compartments.reproduce --jobs 4 --output runs/compartments-m08
+python -m experiments.m09_memory_signal.reproduce --jobs 4 --output runs/memory-signal-m09
 python -m experiments.s01_selection.reproduce --jobs 4 --output runs/selection
 python -m experiments.s01_selection.reproduce --replicate --jobs 4 --output runs/selection-replication
 ```

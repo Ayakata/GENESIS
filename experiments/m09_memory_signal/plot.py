@@ -38,12 +38,10 @@ def main() -> None:
 
     for index, (distance, color) in enumerate(zip(DISTANCES, COLORS, strict=True)):
         samples = [[row["responses"][index] for row in run["active"]["samples"]] for run in runs]
-        signal.plot(
-            ticks, 100 * np.median(samples, axis=0), color=color, label=f"{distance} клеток"
-        )
+        signal.plot(ticks, 100 * np.median(samples, axis=0), color=color, label=str(distance))
     signal.axhline(100 * RESPONSE, color="#686878", linewidth=1, linestyle="--")
     signal.set(title="Отклик на разных расстояниях", ylabel="Доля O, %")
-    signal.legend(fontsize=9, loc="center right")
+    signal.legend(title="Расстояние, клетки", fontsize=9, loc="center right")
     for axis in (memory, signal):
         axis.set(xlabel="Тик", ylim=(-3, 100), xlim=(0, STEPS))
         axis.grid(axis="y", alpha=0.25)

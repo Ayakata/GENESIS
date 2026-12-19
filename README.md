@@ -166,6 +166,19 @@ Viewer требует Python с Tk и графическую сессию. Ст�
 `python -m experiments.m08_compartments.reproduce --jobs 4 --output runs/compartments-m08`.
 [Отчёт и графики M08](experiments/m08_compartments/evidence/REPORT.md)
 
+### Память и сигнализация M09
+
+```powershell
+& .\.venv\Scripts\python.exe -m genesis reactor --config configs/memory_signal.yaml --output runs/memory-signal-demo
+& .\.venv\Scripts\python.exe -m genesis view --run runs/memory-signal-demo
+```
+
+Слои «Компонент X», «Компонент S» и «Компонент O» показывают записанное
+состояние, переносимый сигнал и отклик. Слой «Компонент T» показывает
+затухание импульса. Для всей серии с контролями используйте
+`python -m experiments.m09_memory_signal.reproduce --jobs 4 --output runs/memory-signal-m09`.
+[Отчёт и графики M09](experiments/m09_memory_signal/evidence/REPORT.md)
+
 ### Агентный стенд
 
 Каталог результата должен отсутствовать: защита от перезаписи опытов. Код возврата
