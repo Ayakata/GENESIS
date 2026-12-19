@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from genesis.core.topology import FloatField, diffuse
+from genesis.core.topology import FloatField, diffuse, diffuse_permeable
 
 from . import STATE_VERSION
 from .config import ReactorConfig
@@ -53,10 +53,13 @@ class Reactor:
         )
         for field, component in zip(self.quantities, config.components, strict=True):
             if component.initial_region is not None:
-                region = component.initial_region.slices
-                initial = field[region].copy()
+                region = component.initial_region
+                initial = field[region.slices].copy()
                 field.fill(component.outside)
-                field[region] = initial
+                if region.shape == "ellipse":
+                    np.copyto(field[region.slices], initial, where=region.ellipse_mask())
+                else:
+                    field[region.slices] = initial
         self.source_slice = (
             config.energy_source_region.slices
             if config.energy_source_region is not None
@@ -78,6 +81,13 @@ class Reactor:
         )
         self.internal_energy = np.array([component.energy for component in config.components])
         indices = {name: index for index, name in enumerate(self.component_names)}
+        self.diffusion_barriers = {
+            index: (indices[barrier.component], barrier.strength)
+            for index, component in enumerate(config.components)
+            if component.diffusion
+            and (barrier := component.diffusion_barrier) is not None
+            and barrier.strength
+        }
         rules = []
         for reaction in config.reactions:
             reactants = tuple((indices[name], count) for name, count in reaction.reactants)
@@ -100,11 +110,19 @@ class Reactor:
         self.removed = np.zeros_like(self.added)
         self.reservoir_targets: list[float | FloatField] = []
         for component in config.components:
-            if component.reservoir_region is None:
+            reservoir_region = component.reservoir_region
+            if reservoir_region is None:
                 self.reservoir_targets.append(component.reservoir_target)
             else:
                 target = np.full(shape, component.reservoir_outside_target, dtype=np.float64)
-                target[component.reservoir_region.slices] = component.reservoir_target
+                if reservoir_region.shape == "ellipse":
+                    np.copyto(
+                        target[reservoir_region.slices],
+                        component.reservoir_target,
+                        where=reservoir_region.ellipse_mask(),
+                    )
+                else:
+                    target[reservoir_region.slices] = component.reservoir_target
                 self.reservoir_targets.append(target)
 
     def matter(self) -> FloatField:
@@ -163,8 +181,16 @@ class Reactor:
 
     def step(self) -> Flux:
         cfg = self.config
+        permeabilities = {
+            index: np.exp(-strength * self.quantities[blocker])
+            for index, (blocker, strength) in self.diffusion_barriers.items()
+        }
         for idx, component in enumerate(cfg.components):
-            if component.diffusion:
+            if idx in permeabilities:
+                self.quantities[idx] = diffuse_permeable(
+                    self.quantities[idx], permeabilities[idx], component.diffusion, cfg.boundary
+                )
+            elif component.diffusion:
                 self.quantities[idx] = diffuse(
                     self.quantities[idx], self.active, component.diffusion, cfg.boundary
                 )

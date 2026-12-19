@@ -7,10 +7,14 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
+import numpy as np
+
 from genesis.config import ConfigError, parse_yaml_mapping
+from genesis.core.topology import Mask
 
 from . import (
     CONFIG_VERSION,
+    PERMEABILITY_RULESET,
     REGIONAL_RESERVOIR_RULESET,
     RESERVOIR_RULESET,
     RULESET,
@@ -24,10 +28,22 @@ class Region:
     y: int
     width: int
     height: int
+    shape: str = "rectangle"
 
     @property
     def slices(self) -> tuple[slice, slice]:
         return slice(self.y, self.y + self.height), slice(self.x, self.x + self.width)
+
+    def ellipse_mask(self) -> Mask:
+        y = (2 * np.arange(self.height) + 1 - self.height) / self.height
+        x = (2 * np.arange(self.width) + 1 - self.width) / self.width
+        return y[:, None] ** 2 + x**2 <= 1
+
+
+@dataclass(frozen=True)
+class DiffusionBarrier:
+    component: str
+    strength: float
 
 
 @dataclass(frozen=True)
@@ -43,6 +59,7 @@ class Component:
     reservoir_rate: float = 0.0
     reservoir_region: Region | None = None
     reservoir_outside_target: float = 0.0
+    diffusion_barrier: DiffusionBarrier | None = None
 
 
 @dataclass(frozen=True)
@@ -74,9 +91,13 @@ class ReactorConfig:
 
     @property
     def ruleset(self) -> str:
-        return (RULESET, SPATIAL_RULESET, RESERVOIR_RULESET, REGIONAL_RESERVOIR_RULESET)[
-            self.chemistry_config_version - 1
-        ]
+        return (
+            RULESET,
+            SPATIAL_RULESET,
+            RESERVOIR_RULESET,
+            REGIONAL_RESERVOIR_RULESET,
+            PERMEABILITY_RULESET,
+        )[self.chemistry_config_version - 1]
 
 
 def _object(raw: object, keys: str, label: str, optional: str = "") -> dict[str, Any]:
@@ -125,15 +146,19 @@ def _terms(raw: object, label: str) -> tuple[tuple[str, int], ...]:
     return tuple(sorted((_name(key), _integer(value, 1, 16, label)) for key, value in raw.items()))
 
 
-def _region(raw: object, width: int, height: int, label: str) -> Region:
-    fields = _object(raw, "x y width height", label)
+def _region(raw: object, width: int, height: int, label: str, *, v5: bool = False) -> Region:
+    fields = _object(raw, "x y width height", label, "shape" if v5 else "")
     x = _integer(fields["x"], 0, width - 1, f"{label}.x")
     y = _integer(fields["y"], 0, height - 1, f"{label}.y")
+    shape = fields.get("shape", "rectangle")
+    if shape not in ("rectangle", "ellipse"):
+        raise ConfigError(f"{label}.shape must be rectangle or ellipse")
     return Region(
         x,
         y,
         _integer(fields["width"], 1, width - x, f"{label}.width"),
         _integer(fields["height"], 1, height - y, f"{label}.height"),
+        shape,
     )
 
 
@@ -143,6 +168,7 @@ def _component(name: str, raw: object, version: int, width: int, height: int) ->
         "initial_region",
         "initial_region outside reservoir",
         "initial_region outside reservoir",
+        "initial_region outside reservoir diffusion_barrier",
     )[version - 1]
     row = _object(raw, "composition energy diffusion initial", name, optional)
     if "outside" in row and "initial_region" not in row:
@@ -159,22 +185,31 @@ def _component(name: str, raw: object, version: int, width: int, height: int) ->
     )
     if ("region" in reservoir) != ("outside_target" in reservoir):
         raise ConfigError(f"{name}.reservoir requires region and outside_target together")
+    barrier = None
+    if "diffusion_barrier" in row:
+        label = f"{name}.diffusion_barrier"
+        fields = _object(row["diffusion_barrier"], "component strength", label)
+        barrier = DiffusionBarrier(
+            _name(fields["component"]),
+            _number(fields["strength"], 1_000.0, f"{label}.strength"),
+        )
     return Component(
         name,
         _terms(row["composition"], name),
         _number(row["energy"], 1_000.0, f"{name}.energy"),
         _number(row["diffusion"], 0.25, f"{name}.diffusion"),
         _range(row["initial"], f"{name}.initial"),
-        _region(row["initial_region"], width, height, f"{name}.initial_region")
+        _region(row["initial_region"], width, height, f"{name}.initial_region", v5=version >= 5)
         if "initial_region" in row
         else None,
         _number(row.get("outside", 0), 1_000.0, f"{name}.outside"),
         _number(reservoir.get("target", 0), 1_000.0, f"{name}.reservoir.target"),
         _number(reservoir.get("rate", 0), 1.0, f"{name}.reservoir.rate"),
-        _region(reservoir["region"], width, height, f"{name}.reservoir.region")
+        _region(reservoir["region"], width, height, f"{name}.reservoir.region", v5=version >= 5)
         if "region" in reservoir
         else None,
         _number(reservoir.get("outside_target", 0), 1_000.0, f"{name}.reservoir.outside_target"),
+        barrier,
     )
 
 
@@ -237,6 +272,10 @@ def parse_reactor_config(text: str) -> ReactorConfig:
         name: _component(name, row, version, width, height)
         for name, row in _named_rows(root["components"], "components", 16).items()
     }
+    for component in components.values():
+        barrier = component.diffusion_barrier
+        if barrier is not None and barrier.component not in components:
+            raise ConfigError(f"Unknown diffusion barrier component: {barrier.component}")
     reactions = tuple(
         _reaction(name, row, version)
         for name, row in _named_rows(root["reactions"], "reactions", 32, empty=True).items()

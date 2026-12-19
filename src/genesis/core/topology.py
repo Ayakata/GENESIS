@@ -44,3 +44,34 @@ def diffuse(field: FloatField, active: Mask, rate: float, boundary: str) -> Floa
         neighbour_sum[:-1, :] += field[1:, :] * vertical
         neighbour_sum[1:, :] += field[:-1, :] * vertical
     return (1.0 - rate * degree) * field + rate * neighbour_sum
+
+
+def diffuse_permeable(
+    field: FloatField, permeability: FloatField, rate: float, boundary: str
+) -> FloatField:
+    """Transport on an all-active lattice with cell permeabilities in [0, 1].
+
+    An edge uses the smaller permeability of its endpoints in both directions.
+    The caller supplies matching 2D fields and a rate in [0, 1/4].
+    """
+    degree = np.zeros_like(field)
+    neighbour_sum = np.zeros_like(field)
+    if boundary == "periodic":
+        for axis in (0, 1):
+            for shift in (-1, 1):
+                weight = np.minimum(permeability, np.roll(permeability, shift, axis=axis))
+                degree += weight
+                neighbour_sum += weight * np.roll(field, shift, axis=axis)
+    elif boundary == "closed":
+        for left, right in (
+            ((slice(None), slice(None, -1)), (slice(None), slice(1, None))),
+            ((slice(None, -1), slice(None)), (slice(1, None), slice(None))),
+        ):
+            weight = np.minimum(permeability[left], permeability[right])
+            degree[left] += weight
+            degree[right] += weight
+            neighbour_sum[left] += weight * field[right]
+            neighbour_sum[right] += weight * field[left]
+    else:
+        raise ConfigError(f"Unknown boundary: {boundary}")
+    return (1.0 - rate * degree) * field + rate * neighbour_sum
