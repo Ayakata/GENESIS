@@ -1,0 +1,50 @@
+{
+  "m08": {
+    "common_snapshots": 61,
+    "control": "runs/m08-check/88101-gap",
+    "exterior_probe_fraction": [
+      8.164318102722376e-25,
+      0.042024133766649846
+    ],
+    "last_tick": 600,
+    "main": "runs/m08-check/88101-sealed",
+    "shared_limits": [
+      0.0,
+      1.0
+    ]
+  },
+  "m10": {
+    "common_snapshots": 37,
+    "contrast_last_tick": [
+      0.9315594750338547,
+      0.00010733837282461689
+    ],
+    "contrast_tick_60": [
+      -0.607198509061123,
+      -0.7806920026421189
+    ],
+    "control": "runs/m10-check/runs/uniform-opposed-off/seed-90201",
+    "last_tick": 720,
+    "main": "runs/m10-check/runs/strong-opposed-off/seed-90201",
+    "shared_limits": [
+      1.752772326085138e-06,
+      0.27899602168648757
+    ]
+  },
+  "passed": true,
+  "provenance": {
+    "backend": "numpy-cpu-float64",
+    "dependencies": {
+      "PyYAML": "6.0.3",
+      "numpy": "2.3.5"
+    },
+    "git_commit": "c5becbe3ff7db38204828e1fda7d2baa1fcca8e5",
+    "git_dirty": false,
+    "machine": "AMD64",
+    "package_version": "0.1.0",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.12.7 (tags/v3.12.7:0b05ead, Oct  1 2024, 03:06:41) [MSC v.1941 64 bit (AMD64)]",
+    "rng": "PCG64/SeedSequence.spawn-v1",
+    "source_sha256": "8e1ae5202b9a435877d09dc9fd9a73b3b1c3e3801038e90315cdd812188826f6"
+  }
+}
