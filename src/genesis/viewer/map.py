@@ -5,10 +5,26 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from numpy.typing import NDArray
 
 from genesis.chemistry.display import Scale
 
 from .recording import Frame
+
+PALETTE = ((36, 57, 48), (52, 127, 93), (209, 229, 134))
+
+
+def _colors(shade: NDArray[np.float64]) -> NDArray[np.uint8]:
+    return np.stack(
+        [np.interp(shade, (0.0, 0.55, 1.0), channel) for channel in zip(*PALETTE, strict=True)],
+        axis=-1,
+    ).astype(np.uint8)
+
+
+def colorbar(width: int, height: int, limits: Scale) -> bytes:
+    shade = np.linspace(0, 1, width) if limits[0] < limits[1] else np.full(width, 0.5)
+    colors = _colors(shade)
+    return f"P6\n{width} {height}\n255\n".encode() + colors.tobytes() * height
 
 
 @dataclass(frozen=True)
@@ -63,12 +79,7 @@ def render(
     yy = (2 * np.arange(view.height) + 1) * view.rows // (2 * view.height)
     values = data[np.ix_(yy, xx)]
     normalized = (values - low) / (high - low) if high > low else np.full(values.shape, 0.5)
-    palette = np.array([[36, 57, 48], [52, 127, 93], [209, 229, 134]])
-    shade = np.clip(normalized, 0, 1)
-    color = np.stack(
-        [np.interp(shade, (0.0, 0.55, 1.0), palette[:, channel]) for channel in range(3)],
-        axis=-1,
-    ).astype(np.uint8)
+    color = _colors(np.clip(normalized, 0, 1))
     color[~frame.land[np.ix_(yy, xx)]] = (17, 33, 50)
     ax = ((frame.x.astype(np.float64) + 0.5) * view.width / view.columns).astype(np.intp)
     ay = ((frame.y.astype(np.float64) + 0.5) * view.height / view.rows).astype(np.intp)

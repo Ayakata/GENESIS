@@ -89,6 +89,9 @@ class Viewer:
         ttk.Button(header, text="Открыть эксперимент…", command=self.choose_directory).pack(
             side="right"
         )
+        self.compare_button = ttk.Button(
+            header, text="Сравнить с контролем…", command=self.choose_control
+        )
 
         main = tk.Frame(root, bg=BG, padx=18)
         main.pack(fill="both", expand=True)
@@ -258,6 +261,25 @@ class Viewer:
             except (OSError, ValueError) as exc:
                 messagebox.showerror("Не удалось открыть эксперимент", str(exc), parent=self.root)
 
+    def choose_control(self) -> None:
+        from .compare_window import CompareViewer
+        from .comparison import Comparison
+
+        self.stop()
+        directory = filedialog.askdirectory(
+            parent=self.root,
+            initialdir=self.recording.directory.parent,
+            title="Выберите каталог контрольного прогона",
+        )
+        if not directory:
+            return
+        try:
+            comparison = Comparison(self.recording, Recording(Path(directory)))
+        except (OSError, ValueError) as exc:
+            messagebox.showerror("Не удалось открыть сравнение", str(exc), parent=self.root)
+            return
+        CompareViewer(tk.Toplevel(self.root), comparison)
+
     def open_recording(self, recording: Recording) -> None:
         frame = recording.load_frame(0)
         self.stop()
@@ -271,7 +293,9 @@ class Viewer:
         panel = self.chemistry_panel if recording.chemistry else self.agent_panel
         panel.pack(side="right", fill="y")
         self.scale_bar.pack_forget()
+        self.compare_button.pack_forget()
         if recording.chemistry:
+            self.compare_button.pack(side="right", padx=(0, 8))
             self.agent_legend.pack_forget()
             self.layers = {self._chemistry_label(name): name for name in frame.layers}
             has_ranges = frame.layers.keys() <= recording.layer_ranges.keys()
@@ -571,14 +595,21 @@ class Viewer:
             self.lineage.insert("end", f"Потомок   #{child}")
 
 
-def launch(directory: Path) -> None:
+def launch(directory: Path, control: Path | None = None) -> None:
+    from .compare_window import CompareViewer
+    from .comparison import Comparison
+
     recording = Recording(directory)
+    comparison = Comparison(recording, Recording(control)) if control is not None else None
     try:
         root = tk.Tk()
     except tk.TclError as exc:
         raise RuntimeError(f"Viewer требует графическую сессию Tk: {exc}") from exc
     try:
-        Viewer(root, recording)
+        if comparison is None:
+            Viewer(root, recording)
+        else:
+            CompareViewer(root, comparison)
         root.mainloop()
     except tk.TclError as exc:
         raise RuntimeError(f"Ошибка окна Viewer: {exc}") from exc

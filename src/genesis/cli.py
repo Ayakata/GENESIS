@@ -65,6 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     benchmark.add_argument("--repeats", type=int, default=3)
     viewer = sub.add_parser("view", help="open a saved experiment in the desktop viewer")
     viewer.add_argument("--run", type=Path, required=True)
+    viewer.add_argument("--control", type=Path, help="compare with a second reactor recording")
     reactor = sub.add_parser("reactor", help="run a configured digital chemistry experiment")
     reactor.add_argument("--config", type=Path, required=True)
     reactor.add_argument("--output", type=Path, required=True)
@@ -126,7 +127,10 @@ def main(argv: list[str] | None = None) -> int:
                 from genesis.viewer.window import launch
             except ImportError as exc:
                 raise RuntimeError("Viewer requires Python with Tk support") from exc
-            launch(args.run)
+            if args.control is None:
+                launch(args.run)
+            else:
+                launch(args.run, args.control)
         elif args.command == "reactor":
             from genesis.lab.reactor import run_reactor
 
