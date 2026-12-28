@@ -256,6 +256,19 @@
   и M10 с неоднородной и однородной подачей. Отчёт фиксирует число
   совпадающих кадров, границы шкалы и известные различия опытов.
 
+## M11-3 История структур
+
+- Детектор получает области по порогу и минимальной площади, учитывает
+  периодическое замыкание решётки, сохраняет ID при однозначном
+  продолжении и выделяет слабые или неоднозначные связи.
+- Размеченные переходы проверяют появление, исчезновение, разделение,
+  слияние и неоднозначное соответствие. Справочные деления M05 и
+  контроли проверяются по трём порогам. Отчёт отдельно отмечает найденные
+  переходы на тиках без справочной разметки.
+- Из строки Viewer можно перейти к кадрам до и после события.
+  CLI и Viewer экспортируют журнал с параметрами и ссылками на снимки.
+  Входная запись проверяется на неизменность в тесте CLI.
+
 ## Команды
 
 ```bash
@@ -277,6 +290,7 @@ python -m experiments.m06_evolution.reproduce --jobs 4 --output runs/evolution-m
 python -m experiments.m07_ecology.reproduce --jobs 4 --output runs/ecology-m07
 python -m experiments.m08_compartments.reproduce --jobs 4 --output runs/compartments-m08
 python -m experiments.m09_memory_signal.reproduce --jobs 4 --output runs/memory-signal-m09
+python -m experiments.m11_structures.verify --output runs/m11-structures-recheck
 python -m genesis discover --plan configs/discovery_m10.yaml --output runs/discovery-m10 --jobs 4
 python -m experiments.s01_selection.reproduce --jobs 4 --output runs/selection
 python -m experiments.s01_selection.reproduce --replicate --jobs 4 --output runs/selection-replication

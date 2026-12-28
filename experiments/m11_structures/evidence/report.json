@@ -1,0 +1,473 @@
+{
+  "provenance": {
+    "backend": "numpy-cpu-float64",
+    "dependencies": {
+      "PyYAML": "6.0.3",
+      "numpy": "2.3.5"
+    },
+    "git_commit": "69a061d9f138beac8d4adde59badf9d61ec7f60a",
+    "git_dirty": false,
+    "machine": "AMD64",
+    "package_version": "0.1.0",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.12.7 (tags/v3.12.7:0b05ead, Oct  1 2024, 03:06:41) [MSC v.1941 64 bit (AMD64)]",
+    "rng": "PCG64/SeedSequence.spawn-v1",
+    "source_sha256": "950b86664dcc37461391bbebca195017385a2db6d7274f28d06f5aa18c8043a3"
+  },
+  "results": {
+    "85101-active": {
+      "0.18": {
+        "counts": {
+          "initial": 1,
+          "split": 6
+        },
+        "detected_split_ticks": [
+          920,
+          940,
+          2620,
+          2640,
+          2640,
+          2660
+        ],
+        "false_in_evaluated_frames": 0,
+        "matched": 5,
+        "missed": 0,
+        "reference_split_ticks": [
+          920,
+          2620,
+          2640,
+          2640,
+          2660
+        ],
+        "unlabelled_split_ticks": [
+          940
+        ]
+      },
+      "0.2": {
+        "counts": {
+          "initial": 1,
+          "split": 6
+        },
+        "detected_split_ticks": [
+          800,
+          820,
+          2540,
+          2560,
+          2580,
+          2580
+        ],
+        "false_in_evaluated_frames": 0,
+        "matched": 5,
+        "missed": 0,
+        "reference_split_ticks": [
+          800,
+          2540,
+          2560,
+          2580,
+          2580
+        ],
+        "unlabelled_split_ticks": [
+          820
+        ]
+      },
+      "0.22": {
+        "counts": {
+          "initial": 1,
+          "split": 6
+        },
+        "detected_split_ticks": [
+          680,
+          700,
+          2440,
+          2480,
+          2480,
+          2480
+        ],
+        "false_in_evaluated_frames": 0,
+        "matched": 5,
+        "missed": 0,
+        "reference_split_ticks": [
+          680,
+          2440,
+          2480,
+          2480,
+          2480
+        ],
+        "unlabelled_split_ticks": [
+          700
+        ]
+      }
+    },
+    "85101-blocked": {
+      "0.18": {
+        "counts": {
+          "disappearance": 1,
+          "initial": 1
+        },
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      },
+      "0.2": {
+        "counts": {
+          "disappearance": 1,
+          "initial": 1
+        },
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      },
+      "0.22": {
+        "counts": {
+          "disappearance": 1,
+          "initial": 1
+        },
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      }
+    },
+    "85101-unseeded": {
+      "0.18": {
+        "counts": {},
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      },
+      "0.2": {
+        "counts": {},
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      },
+      "0.22": {
+        "counts": {},
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      }
+    },
+    "85102-active": {
+      "0.18": {
+        "counts": {
+          "initial": 1,
+          "split": 6
+        },
+        "detected_split_ticks": [
+          920,
+          940,
+          2620,
+          2640,
+          2640,
+          2660
+        ],
+        "false_in_evaluated_frames": 0,
+        "matched": 5,
+        "missed": 0,
+        "reference_split_ticks": [
+          920,
+          2620,
+          2640,
+          2640,
+          2660
+        ],
+        "unlabelled_split_ticks": [
+          940
+        ]
+      },
+      "0.2": {
+        "counts": {
+          "initial": 1,
+          "split": 6
+        },
+        "detected_split_ticks": [
+          800,
+          820,
+          2560,
+          2560,
+          2560,
+          2580
+        ],
+        "false_in_evaluated_frames": 0,
+        "matched": 5,
+        "missed": 0,
+        "reference_split_ticks": [
+          800,
+          2560,
+          2560,
+          2560,
+          2580
+        ],
+        "unlabelled_split_ticks": [
+          820
+        ]
+      },
+      "0.22": {
+        "counts": {
+          "initial": 1,
+          "split": 6
+        },
+        "detected_split_ticks": [
+          680,
+          700,
+          2460,
+          2460,
+          2460,
+          2500
+        ],
+        "false_in_evaluated_frames": 0,
+        "matched": 5,
+        "missed": 0,
+        "reference_split_ticks": [
+          680,
+          2460,
+          2460,
+          2460,
+          2500
+        ],
+        "unlabelled_split_ticks": [
+          700
+        ]
+      }
+    },
+    "85102-blocked": {
+      "0.18": {
+        "counts": {
+          "disappearance": 1,
+          "initial": 1
+        },
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      },
+      "0.2": {
+        "counts": {
+          "disappearance": 1,
+          "initial": 1
+        },
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      },
+      "0.22": {
+        "counts": {
+          "disappearance": 1,
+          "initial": 1
+        },
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      }
+    },
+    "85102-unseeded": {
+      "0.18": {
+        "counts": {},
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      },
+      "0.2": {
+        "counts": {},
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      },
+      "0.22": {
+        "counts": {},
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      }
+    },
+    "85103-active": {
+      "0.18": {
+        "counts": {
+          "initial": 1,
+          "split": 7
+        },
+        "detected_split_ticks": [
+          900,
+          920,
+          940,
+          2620,
+          2620,
+          2620,
+          2640
+        ],
+        "false_in_evaluated_frames": 0,
+        "matched": 5,
+        "missed": 0,
+        "reference_split_ticks": [
+          900,
+          2620,
+          2620,
+          2620,
+          2640
+        ],
+        "unlabelled_split_ticks": [
+          920,
+          940
+        ]
+      },
+      "0.2": {
+        "counts": {
+          "initial": 1,
+          "split": 6
+        },
+        "detected_split_ticks": [
+          800,
+          820,
+          2540,
+          2540,
+          2560,
+          2560
+        ],
+        "false_in_evaluated_frames": 0,
+        "matched": 5,
+        "missed": 0,
+        "reference_split_ticks": [
+          800,
+          2540,
+          2540,
+          2560,
+          2560
+        ],
+        "unlabelled_split_ticks": [
+          820
+        ]
+      },
+      "0.22": {
+        "counts": {
+          "initial": 1,
+          "split": 5
+        },
+        "detected_split_ticks": [
+          680,
+          2460,
+          2460,
+          2460,
+          2480
+        ],
+        "false_in_evaluated_frames": 0,
+        "matched": 5,
+        "missed": 0,
+        "reference_split_ticks": [
+          680,
+          2460,
+          2460,
+          2460,
+          2480
+        ],
+        "unlabelled_split_ticks": []
+      }
+    },
+    "85103-blocked": {
+      "0.18": {
+        "counts": {
+          "disappearance": 1,
+          "initial": 1
+        },
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      },
+      "0.2": {
+        "counts": {
+          "disappearance": 1,
+          "initial": 1
+        },
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      },
+      "0.22": {
+        "counts": {
+          "disappearance": 1,
+          "initial": 1
+        },
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      }
+    },
+    "85103-unseeded": {
+      "0.18": {
+        "counts": {},
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      },
+      "0.2": {
+        "counts": {},
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      },
+      "0.22": {
+        "counts": {},
+        "detected_split_ticks": [],
+        "false_in_evaluated_frames": 0,
+        "matched": 0,
+        "missed": 0,
+        "reference_split_ticks": [],
+        "unlabelled_split_ticks": []
+      }
+    }
+  },
+  "totals": {
+    "false_in_evaluated_frames": 0,
+    "matched": 45,
+    "missed": 0
+  }
+}
