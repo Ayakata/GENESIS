@@ -124,6 +124,7 @@ class Recording:
                 self.layer_ranges = parse_layer_ranges(manifest.get("layer_ranges", {}))
             self.status = str(manifest["status"])
             self.seed = int(manifest["config"]["seed"])
+            self.boundary = str(manifest["config"].get("boundary", "closed"))
             self.resumed = "resumed_from" in manifest
             refs: dict[int, SnapshotRef] = {}
             for entry in manifest.get("snapshots" if self.chemistry else "checkpoints", []):

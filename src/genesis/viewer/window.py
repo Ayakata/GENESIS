@@ -3,14 +3,19 @@
 from __future__ import annotations
 
 import tkinter as tk
+from bisect import bisect_left
 from collections.abc import Iterator
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 import numpy as np
 
+from genesis.chemistry.display import ENERGY_LAYER
+
 from .map import Viewport, render
 from .recording import Frame, Recording
+from .structure_window import StructureWindow
+from .structures import Region
 
 LAYERS = {
     "Ресурс": "resource",
@@ -37,6 +42,9 @@ class Viewer:
         self.identity: int | None = None
         self.cell: tuple[int, int] | None = None
         self.cell_agents: list[int] = []
+        self.structure_regions: tuple[Region, ...] = ()
+        self.structure_layer: str | None = None
+        self.structure_window: StructureWindow | None = None
         self.view: Viewport | None = None
         self.image: tk.PhotoImage | None = None
         self.play_job: str | None = None
@@ -91,6 +99,11 @@ class Viewer:
         )
         self.compare_button = ttk.Button(
             header, text="Сравнить с контролем…", command=self.choose_control
+        )
+        self.structure_button = ttk.Button(
+            header,
+            text="История структур…",
+            command=self.open_structure_history,
         )
 
         main = tk.Frame(root, bg=BG, padx=18)
@@ -284,6 +297,11 @@ class Viewer:
         frame = recording.load_frame(0)
         self.stop()
         self._stop_scale_scan()
+        if self.structure_window is not None and self.structure_window.root.winfo_exists():
+            self.structure_window.close()
+        self.structure_window = None
+        self.structure_regions = ()
+        self.structure_layer = None
         if self.scrub_job is not None:
             self.root.after_cancel(self.scrub_job)
             self.scrub_job = None
@@ -294,8 +312,10 @@ class Viewer:
         panel.pack(side="right", fill="y")
         self.scale_bar.pack_forget()
         self.compare_button.pack_forget()
+        self.structure_button.pack_forget()
         if recording.chemistry:
             self.compare_button.pack(side="right", padx=(0, 8))
+            self.structure_button.pack(side="right", padx=(0, 8))
             self.agent_legend.pack_forget()
             self.layers = {self._chemistry_label(name): name for name in frame.layers}
             has_ranges = frame.layers.keys() <= recording.layer_ranges.keys()
@@ -318,6 +338,37 @@ class Viewer:
         self.slider.configure(to=max(1, len(recording.snapshots) - 1))
         self._present(0, frame)
 
+    def open_structure_history(self) -> None:
+        if self.structure_window is not None and self.structure_window.root.winfo_exists():
+            self.structure_window.root.lift()
+            return
+        self.stop()
+        selected = self.layer.get()
+        if self.layers[selected] == ENERGY_LAYER:
+            selected = next(
+                (name for name, key in self.layers.items() if key != ENERGY_LAYER), selected
+            )
+        self.structure_window = StructureWindow(
+            tk.Toplevel(self.root),
+            self.recording,
+            self.layers,
+            selected,
+            self._show_structure,
+        )
+
+    def _show_structure(self, tick: int, layer: str, regions: tuple[Region, ...]) -> None:
+        self.stop()
+        index = bisect_left(self.recording.snapshots, tick, key=lambda ref: ref.tick)
+        self.show(index)
+        if self.frame is None or self.frame.tick != tick:
+            return
+        self.layer.set(next(label for label, key in self.layers.items() if key == layer))
+        self.structure_regions = regions
+        self.structure_layer = layer
+        self.cell = regions[0].anchor if regions else None
+        self.change_layer()
+        self.root.lift()
+
     def show(self, index: int) -> None:
         if index == self.index or not 0 <= index < len(self.recording.snapshots):
             return
@@ -332,6 +383,7 @@ class Viewer:
             self.frame and self.frame.land.shape != frame.land.shape
         ):
             self.cell = None
+        self.structure_regions = ()
         self._present(index, frame)
 
     def _present(self, index: int, frame: Frame) -> None:
@@ -464,6 +516,14 @@ class Viewer:
         if self.cell is not None:
             x, y = self.view.center(*self.cell)
             self.canvas.create_rectangle(x - 5, y - 5, x + 5, y + 5, outline=ACCENT, width=2)
+        for region in self.structure_regions if name == self.structure_layer else ():
+            x, y = self.view.center(*region.anchor)
+            if self.recording.boundary != "periodic":
+                x0, y0, x1, y1 = region.bounds
+                left, top = self.view.center(x0 - 0.5, y0 - 0.5)
+                right, bottom = self.view.center(x1 + 0.5, y1 + 0.5)
+                self.canvas.create_rectangle(left, top, right, bottom, outline=ACCENT, width=2)
+            self.canvas.create_text(x + 7, y, text=f"#{region.id}", fill="white", anchor="sw")
         index = self.frame.agent_index(self.identity) if self.identity is not None else None
         if index is not None:
             x, y = self.view.center(int(self.frame.x[index]), int(self.frame.y[index]))
@@ -477,6 +537,7 @@ class Viewer:
         if cell is None:
             return
         self.cell = cell
+        self.structure_regions = ()
         x, y = cell
         occupants = self.frame.ids[(self.frame.x == x) & (self.frame.y == y)].tolist()
         self.select(occupants[0] if occupants else None)

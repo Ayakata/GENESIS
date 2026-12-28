@@ -66,6 +66,12 @@ def main(argv: list[str] | None = None) -> int:
     viewer = sub.add_parser("view", help="open a saved experiment in the desktop viewer")
     viewer.add_argument("--run", type=Path, required=True)
     viewer.add_argument("--control", type=Path, help="compare with a second reactor recording")
+    track = sub.add_parser("track", help="export structure events from reactor snapshots")
+    track.add_argument("--run", type=Path, required=True)
+    track.add_argument("--layer", required=True, help="a layer key, for example Компонент V")
+    track.add_argument("--threshold", type=float, required=True)
+    track.add_argument("--min-cells", type=int, default=12)
+    track.add_argument("--output", type=Path, required=True)
     reactor = sub.add_parser("reactor", help="run a configured digital chemistry experiment")
     reactor.add_argument("--config", type=Path, required=True)
     reactor.add_argument("--output", type=Path, required=True)
@@ -131,6 +137,17 @@ def main(argv: list[str] | None = None) -> int:
                 launch(args.run)
             else:
                 launch(args.run, args.control)
+        elif args.command == "track":
+            from genesis.viewer.recording import Recording
+            from genesis.viewer.structures import StructureHistory
+
+            history = StructureHistory(
+                Recording(args.run), args.layer, args.threshold, args.min_cells
+            )
+            for _ in history.scan():
+                pass
+            history.save(args.output)
+            print(json.dumps({"events": len(history.events), "snapshots": history.processed}))
         elif args.command == "reactor":
             from genesis.lab.reactor import run_reactor
 

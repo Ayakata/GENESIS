@@ -59,7 +59,7 @@ class Viewport:
             )
         return None
 
-    def center(self, x: int, y: int) -> tuple[float, float]:
+    def center(self, x: float, y: float) -> tuple[float, float]:
         return (
             self.left + (x + 0.5) * self.width / self.columns,
             self.top + (y + 0.5) * self.height / self.rows,
