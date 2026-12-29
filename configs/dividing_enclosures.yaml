@@ -1,0 +1,50 @@
+chemistry_config_version: 5
+seed: 92201
+world: {width: 72, height: 72, boundary: closed}
+run: {steps: 3600, snapshot_interval: 20}
+display:
+  components:
+    A: {label: Материал для сборки границы, unit: усл. ед. вещества}
+    M:
+      label: Граница вокруг пятен
+      description: Пятна ускоряют сборку, а в плотном ядре ускоряется разборка материала.
+      unit: усл. ед. вещества
+    P: {label: Пассивный маркер исходной области, unit: усл. ед. маркера}
+    U: {label: Ресурс роста, unit: усл. ед. вещества}
+    V: {label: Растущие пятна, unit: усл. ед. вещества}
+energy: {initial: [0, 0], diffusion: 0, source: 0, decay: 0}
+components:
+  A:
+    composition: {a: 1}
+    energy: 1
+    diffusion: 0
+    initial: [1, 1]
+    reservoir: {target: 1, rate: 0.5}
+  M: {composition: {a: 1}, energy: 1, diffusion: 0, initial: [0, 0]}
+  P:
+    composition: {p: 1}
+    energy: 1
+    diffusion: 0.12
+    initial: [1, 1]
+    initial_region: {x: 31, y: 31, width: 10, height: 10}
+    diffusion_barrier: {component: M, strength: 10}
+  U:
+    composition: {q: 1}
+    energy: 1
+    diffusion: 0.04
+    initial: [3.92, 4.08]
+    initial_region: &seed {x: 32, y: 32, width: 8, height: 8}
+    outside: 8
+    reservoir: {target: 8, rate: 0.005}
+  V:
+    composition: {q: 1}
+    energy: 1
+    diffusion: 0.02
+    initial: [1.96, 2.04]
+    initial_region: *seed
+    reservoir: {target: 0, rate: 0.019}
+reactions:
+  assemble: {reactants: {A: 1, V: 1}, products: {M: 1, V: 1}, rate: 0.08, kinetics: mass_action}
+  convert: {reactants: {U: 1, V: 2}, products: {V: 3}, rate: 0.00390625, kinetics: mass_action}
+  disassemble: {reactants: {M: 1, V: 3}, products: {A: 1, V: 3}, rate: 0.80, kinetics: mass_action}
+  turnover: {reactants: {M: 1}, products: {A: 1}, rate: 0.03}
