@@ -278,6 +278,15 @@
   Пороговые определения и матрица приведены в
   `experiments/m12_bounded_spots/PROTOCOL.md`.
 
+## M12-2 Деление компартментов
+
+- По маскам границы и пятен находят замкнутые интерьеры и отслеживают
+  их разделения. Проверяются связь двух поколений, выживание обоих
+  потомков, распределение маркера и диффузионный приток ресурса.
+- Результаты проверяются на трёх порогах, с опорным и двумя
+  отложенными seed. Сохраняются случаи, не прошедшие критерии,
+  контроли, баланс и повтор. [Протокол](../experiments/m12_dividing_enclosures/PROTOCOL.md)
+
 ## Команды
 
 ```bash
@@ -301,6 +310,7 @@ python -m experiments.m08_compartments.reproduce --jobs 4 --output runs/compartm
 python -m experiments.m09_memory_signal.reproduce --jobs 4 --output runs/memory-signal-m09
 python -m experiments.m11_structures.verify --output runs/m11-structures-recheck
 python -m experiments.m12_bounded_spots.reproduce --output runs/m12-bounded-spots --jobs 3
+python -m experiments.m12_dividing_enclosures.reproduce --output runs/m12-dividing-enclosures --jobs 3
 python -m genesis discover --plan configs/discovery_m10.yaml --output runs/discovery-m10 --jobs 4
 python -m experiments.s01_selection.reproduce --jobs 4 --output runs/selection
 python -m experiments.s01_selection.reproduce --replicate --jobs 4 --output runs/selection-replication

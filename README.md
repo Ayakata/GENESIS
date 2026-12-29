@@ -280,6 +280,19 @@ display:
 Слой M показывает общий контур, слой P — удержание маркера.
 [Отчёт и график](experiments/m12_bounded_spots/evidence/REPORT.md)
 
+### Деление компартментов M12-2
+
+```powershell
+& .\.venv\Scripts\python.exe -m experiments.m12_dividing_enclosures.reproduce --output runs/m12-dividing-enclosures --jobs 3
+& .\.venv\Scripts\python.exe -m genesis view --run runs/m12-dividing-enclosures/92201-active
+```
+
+Для наблюдения используйте слои M, V и P и снимки на тиках 1200,
+1700 и 3200. M показывает материал границы, V — растущие пятна,
+P — распределение маркера из начальной области. Журнал деления
+интерьеров строится отдельным анализом по маскам M и V.
+[Отчёт и график](experiments/m12_dividing_enclosures/evidence/REPORT.md)
+
 ### Агентный стенд
 
 Каталог результата должен отсутствовать: защита от перезаписи опытов. Код возврата
