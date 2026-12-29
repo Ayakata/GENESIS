@@ -1,0 +1,64 @@
+chemistry_config_version: 5
+seed: 91201
+world: {width: 72, height: 72, boundary: closed}
+run: {steps: 3600, snapshot_interval: 20}
+display:
+  energy: {unit: усл. ед. энергии, description: Свободная энергия в клетке.}
+  components:
+    A: {label: Внутренний ресурс границы, unit: усл. ед. вещества}
+    B: {label: Внешний ресурс границы, unit: усл. ед. вещества}
+    M:
+      label: Материал границы
+      unit: усл. ед. комплекса
+      description: Собирается на стыке областей подачи A и B. Замедляет перенос P и V.
+    P: {label: Пассивный маркер, unit: усл. ед. маркера}
+    U: {label: Ресурс роста, unit: усл. ед. вещества}
+    V:
+      label: Растущие пятна
+      unit: усл. ед. вещества
+      description: Поддерживает собственное образование за счёт U. Диффузия зависит от M.
+energy: {initial: [0, 0], diffusion: 0, source: 0, decay: 0}
+components:
+  A:
+    composition: {a: 1}
+    energy: 1
+    diffusion: 0.18
+    initial: [1, 1]
+    initial_region: &domain {x: 7, y: 7, width: 58, height: 58, shape: ellipse}
+    reservoir: {target: 1, rate: 0.2, region: *domain, outside_target: 0}
+  B:
+    composition: {b: 1}
+    energy: 1
+    diffusion: 0.18
+    initial: [0, 0]
+    initial_region: *domain
+    outside: 1
+    reservoir: {target: 0, rate: 0.2, region: *domain, outside_target: 1}
+  M: {composition: {a: 1, b: 1}, energy: 2, diffusion: 0, initial: [0, 0]}
+  P:
+    composition: {p: 1}
+    energy: 1
+    diffusion: 0.24
+    initial: [1, 1]
+    initial_region: {x: 34, y: 34, width: 4, height: 4}
+    diffusion_barrier: {component: M, strength: 25}
+  U:
+    composition: {q: 1}
+    energy: 1
+    diffusion: 0.04
+    initial: [0.49, 0.51]
+    initial_region: &seed {x: 32, y: 32, width: 8, height: 8}
+    outside: 1
+    reservoir: {target: 1, rate: 0.005}
+  V:
+    composition: {q: 1}
+    energy: 1
+    diffusion: 0.02
+    initial: [0.245, 0.255]
+    initial_region: *seed
+    reservoir: {target: 0, rate: 0.019}
+    diffusion_barrier: {component: M, strength: 0.5}
+reactions:
+  assemble: {reactants: {A: 1, B: 1}, products: {M: 1}, rate: 0.45, kinetics: mass_action}
+  convert: {reactants: {U: 1, V: 2}, products: {V: 3}, rate: 0.25, kinetics: mass_action}
+  turnover: {reactants: {M: 1}, products: {A: 1, B: 1}, rate: 0.03}
