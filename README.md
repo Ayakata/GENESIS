@@ -269,6 +269,17 @@ display:
 В Viewer сравните начало и конец слоя «Компонент B».
 [Отчёт и график M10](experiments/m10_discovery/evidence/REPORT.md)
 
+### Делящиеся пятна внутри общей границы M12-1
+
+```powershell
+& .\.venv\Scripts\python.exe -m experiments.m12_bounded_spots.reproduce --output runs/m12-bounded-spots --jobs 3
+& .\.venv\Scripts\python.exe -m genesis view --run runs/m12-bounded-spots/91201-active --control runs/m12-bounded-spots/91201-transparent
+```
+
+Слой V показывает количество пятен на тиках 60, 1200 и 3600.
+Слой M показывает общий контур, слой P — удержание маркера.
+[Отчёт и график](experiments/m12_bounded_spots/evidence/REPORT.md)
+
 ### Агентный стенд
 
 Каталог результата должен отсутствовать: защита от перезаписи опытов. Код возврата

@@ -269,6 +269,15 @@
   CLI и Viewer экспортируют журнал с параметрами и ссылками на снимки.
   Входная запись проверяется на неизменность в тесте CLI.
 
+## M12-1 Делящиеся пятна внутри общей границы
+
+- Совмещённый сценарий даёт 1, 4 и 8 пятен на тиках 0, 1200 и 3600.
+  После сборки границы все пятна лежат в общем связанном интерьере.
+- Проверяются удержание маркера на поздних кадрах, контроли с
+  прозрачной границей и отключённым ростом, баланс и точный повтор.
+  Пороговые определения и матрица приведены в
+  `experiments/m12_bounded_spots/PROTOCOL.md`.
+
 ## Команды
 
 ```bash
@@ -291,6 +300,7 @@ python -m experiments.m07_ecology.reproduce --jobs 4 --output runs/ecology-m07
 python -m experiments.m08_compartments.reproduce --jobs 4 --output runs/compartments-m08
 python -m experiments.m09_memory_signal.reproduce --jobs 4 --output runs/memory-signal-m09
 python -m experiments.m11_structures.verify --output runs/m11-structures-recheck
+python -m experiments.m12_bounded_spots.reproduce --output runs/m12-bounded-spots --jobs 3
 python -m genesis discover --plan configs/discovery_m10.yaml --output runs/discovery-m10 --jobs 4
 python -m experiments.s01_selection.reproduce --jobs 4 --output runs/selection
 python -m experiments.s01_selection.reproduce --replicate --jobs 4 --output runs/selection-replication
