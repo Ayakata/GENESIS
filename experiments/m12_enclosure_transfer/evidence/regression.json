@@ -1,0 +1,27 @@
+{
+  "provenance": {
+    "backend": "numpy-cpu-float64",
+    "dependencies": {
+      "PyYAML": "6.0.3",
+      "numpy": "2.3.5"
+    },
+    "git_commit": "d62c9690b232ab02b6eddabac7c1136c7c8460a1",
+    "git_dirty": true,
+    "machine": "AMD64",
+    "package_version": "0.1.0",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.12.7 (tags/v3.12.7:0b05ead, Oct  1 2024, 03:06:41) [MSC v.1941 64 bit (AMD64)]",
+    "rng": "PCG64/SeedSequence.spawn-v1",
+    "source_sha256": "bca02e96879b0364dd8bcdc4c897d43a12feab6317fb23f9cc22bf4c95d397df"
+  },
+  "results": {
+    "ordinary": {
+      "exact": true,
+      "snapshots": 181
+    },
+    "transfer": {
+      "exact": true,
+      "snapshots": 61
+    }
+  }
+}

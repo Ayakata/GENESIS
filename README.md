@@ -293,6 +293,20 @@ P — распределение маркера из начальной обла
 интерьеров строится отдельным анализом по маскам M и V.
 [Отчёт и график](experiments/m12_dividing_enclosures/evidence/REPORT.md)
 
+### Перенос дочернего компартмента M12-3
+
+```powershell
+& .\.venv\Scripts\python.exe -m experiments.m12_enclosure_transfer.reproduce --output runs/m12-transfer --jobs 4
+& .\.venv\Scripts\python.exe -m genesis view --run runs/m12-transfer/92201-active --control runs/m12-transfer/92201-transparent
+```
+
+Для серии требуется архив M12-2. Слой P показывает разную скорость
+выхода маркера, слой M — одинаковую геометрию границы в этой паре.
+Реактор поддерживает `--initial-state` для нового прогона с
+сохранёнными начальными полями. У нового прогона собственный тик 0
+и собственный баланс ресурсов.
+[Отчёт, график и готовые начальные поля](experiments/m12_enclosure_transfer/evidence/REPORT.md)
+
 ### Агентный стенд
 
 Каталог результата должен отсутствовать: защита от перезаписи опытов. Код возврата

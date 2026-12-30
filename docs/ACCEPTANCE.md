@@ -287,6 +287,18 @@
   отложенными seed. Сохраняются случаи, не прошедшие критерии,
   контроли, баланс и повтор. [Протокол](../experiments/m12_dividing_enclosures/PROTOCOL.md)
 
+## M12-3 Абляции после переноса
+
+- Начальные поля сохраняются вместе с новой записью. Компоненты,
+  размеры, тип и допустимость значений проверяются до запуска.
+  Баланс рассчитан от фактического состояния на тике 0.
+- По каждому донору сравниваются одинаковые начальные поля
+  с четырьмя наборами правил. Проверены сохранение пятна,
+  восстановление границы и влияние проницаемости на перенос P
+  через сопоставление прозрачного контроля.
+- Критерии и метод выделения донорской области в
+  `experiments/m12_enclosure_transfer/PROTOCOL.md`.
+
 ## Команды
 
 ```bash
@@ -311,6 +323,7 @@ python -m experiments.m09_memory_signal.reproduce --jobs 4 --output runs/memory-
 python -m experiments.m11_structures.verify --output runs/m11-structures-recheck
 python -m experiments.m12_bounded_spots.reproduce --output runs/m12-bounded-spots --jobs 3
 python -m experiments.m12_dividing_enclosures.reproduce --output runs/m12-dividing-enclosures --jobs 3
+python -m experiments.m12_enclosure_transfer.reproduce --output runs/m12-transfer --jobs 4
 python -m genesis discover --plan configs/discovery_m10.yaml --output runs/discovery-m10 --jobs 4
 python -m experiments.s01_selection.reproduce --jobs 4 --output runs/selection
 python -m experiments.s01_selection.reproduce --replicate --jobs 4 --output runs/selection-replication
