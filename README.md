@@ -319,6 +319,18 @@ P — распределение маркера из начальной обла
 Слой M показывает, как образуется материал границы.
 [Отчёт и графики](experiments/m13_start_conditions/evidence/REPORT.md)
 
+### Пространственный носитель состояния M13-2
+
+```powershell
+& .\.venv\Scripts\python.exe -m experiments.m13_pattern_carrier.reproduce --output runs/m13-pattern-carrier --jobs 4
+& .\.venv\Scripts\python.exe -m genesis view --run runs/m13-pattern-carrier/92204-plus --control runs/m13-pattern-carrier/92204-shuffle-1
+```
+
+Для серии требуется опорный архив M12-2. Новые доноры рассчитываются
+командой воспроизведения. В Viewer выберите слой X, перейдите от
+тика 0 к тику 400 и сравните рисунок с его перестановкой.
+[Отчёт, график и готовые начальные поля](experiments/m13_pattern_carrier/evidence/REPORT.md)
+
 ### Агентный стенд
 
 Каталог результата должен отсутствовать: защита от перезаписи опытов. Код возврата

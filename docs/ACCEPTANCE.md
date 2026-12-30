@@ -311,6 +311,19 @@
 - Подробные критерии приведены в
   `experiments/m13_start_conditions/PROTOCOL.md`.
 
+## M13-2 Пространственный носитель состояния
+
+- Оба рисунка и их перестановки сохраняют массы носителя, его
+  распределение по значениям и количества базисных веществ в каждой
+  клетке. Поля геометрии и роста сверяются по всем снимкам.
+- Проверяется происхождение двух областей от перенесённого родителя.
+  Контраст долей носителя измеряется у тех же потомков на кадрах
+  300–400. Порог поддержки гипотезы и контроль с четырьмя
+  перестановками описаны в `experiments/m13_pattern_carrier/PROTOCOL.md`.
+- Матрица использует три новых донорских seed и точный повтор.
+  Фиксируются массы, тики, исходы геометрических проверок и
+  различимость рисунков.
+
 ## Команды
 
 ```bash
@@ -337,6 +350,7 @@ python -m experiments.m12_bounded_spots.reproduce --output runs/m12-bounded-spot
 python -m experiments.m12_dividing_enclosures.reproduce --output runs/m12-dividing-enclosures --jobs 3
 python -m experiments.m12_enclosure_transfer.reproduce --output runs/m12-transfer --jobs 4
 python -m experiments.m13_start_conditions.reproduce --output runs/m13-start-conditions --jobs 6
+python -m experiments.m13_pattern_carrier.reproduce --output runs/m13-pattern-carrier --jobs 4
 python -m genesis discover --plan configs/discovery_m10.yaml --output runs/discovery-m10 --jobs 4
 python -m experiments.s01_selection.reproduce --jobs 4 --output runs/selection
 python -m experiments.s01_selection.reproduce --replicate --jobs 4 --output runs/selection-replication
