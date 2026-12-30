@@ -75,6 +75,9 @@ def main(argv: list[str] | None = None) -> int:
     reactor = sub.add_parser("reactor", help="run a configured digital chemistry experiment")
     reactor.add_argument("--config", type=Path, required=True)
     reactor.add_argument("--output", type=Path, required=True)
+    reactor.add_argument(
+        "--initial-state", type=Path, help="start at tick zero from an NPZ field set"
+    )
     discovery = sub.add_parser("discover", help="search for novel trajectories and run ablations")
     discovery.add_argument("--plan", type=Path, required=True)
     discovery.add_argument("--output", type=Path, required=True)
@@ -151,7 +154,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "reactor":
             from genesis.lab.reactor import run_reactor
 
-            print(json.dumps(run_reactor(args.config, args.output), indent=2, allow_nan=False))
+            summary = run_reactor(args.config, args.output, initial_state=args.initial_state)
+            print(json.dumps(summary, indent=2, allow_nan=False))
         elif args.command == "discover":
             from genesis.lab.discovery import discover
 

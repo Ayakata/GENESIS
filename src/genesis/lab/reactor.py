@@ -6,15 +6,17 @@ import hashlib
 import json
 import logging
 from dataclasses import asdict
+from io import BytesIO
 from pathlib import Path
 from typing import Any
+from zipfile import BadZipFile
 
 import numpy as np
 
 from genesis.chemistry import ARTIFACT_VERSION, STATE_VERSION
 from genesis.chemistry.config import parse_reactor_config
 from genesis.chemistry.display import ENERGY_LAYER, Scale, component_layer, update_layer_ranges
-from genesis.chemistry.reactor import Flux, Reactor
+from genesis.chemistry.reactor import Flux, InitialFields, Reactor
 from genesis.history.artifacts import provenance, write_json
 
 LOG = logging.getLogger("genesis")
@@ -90,10 +92,41 @@ def _snapshot(output: Path, reactor: Reactor) -> dict[str, str | int]:
     return {"tick": reactor.tick, "path": relative.as_posix(), "file_sha256": digest}
 
 
-def run_reactor(config_path: Path, output: Path) -> dict[str, Any]:
+def _read_initial_fields(payload: bytes) -> InitialFields:
+    try:
+        archive = np.load(BytesIO(payload), allow_pickle=False)
+        if isinstance(archive, np.ndarray):
+            raise ValueError("Initial state must be an NPZ archive")
+        with archive:
+            version = (
+                archive["initial_fields_version"] if "initial_fields_version" in archive else None
+            )
+            if (
+                set(archive.files)
+                != {"initial_fields_version", "component_names", "quantities", "energy"}
+                or version is None
+                or version.ndim != 0
+                or version.dtype.kind not in "iu"
+                or version.item() != 1
+            ):
+                raise ValueError("Unsupported initial state format")
+            names = archive["component_names"]
+            if names.ndim != 1 or names.dtype.kind != "U":
+                raise ValueError("Initial state component names must be a string vector")
+            return InitialFields(tuple(names.tolist()), archive["quantities"], archive["energy"])
+    except (BadZipFile, EOFError) as exc:
+        raise ValueError("Invalid initial state archive") from exc
+
+
+def run_reactor(
+    config_path: Path, output: Path, *, initial_state: Path | None = None
+) -> dict[str, Any]:
     config_text = config_path.read_text(encoding="utf-8")
     config = parse_reactor_config(config_text)
-    reactor = Reactor(config)
+    payload = initial_state.read_bytes() if initial_state is not None else None
+    reactor = Reactor(
+        config, initial_fields=_read_initial_fields(payload) if payload is not None else None
+    )
     output.mkdir(parents=True, exist_ok=False)
     (output / "snapshots").mkdir()
     (output / "config.yaml").write_text(config_text, encoding="utf-8")
@@ -112,6 +145,12 @@ def run_reactor(config_path: Path, output: Path) -> dict[str, Any]:
         "status": "running",
     }
     manifest_path = output / "manifest.json"
+    if payload is not None:
+        (output / "initial_state.npz").write_bytes(payload)
+        manifest["initial_state"] = {
+            "path": "initial_state.npz",
+            "sha256": hashlib.sha256(payload).hexdigest(),
+        }
     write_json(manifest_path, manifest)
     try:
         LOG.info("Reactor seed=%d, %d ticks", config.seed, config.steps)

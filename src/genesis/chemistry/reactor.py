@@ -30,6 +30,13 @@ class Flux:
     extents: tuple[float, ...]
 
 
+@dataclass(frozen=True)
+class InitialFields:
+    component_names: tuple[str, ...]
+    quantities: FloatField
+    energy: FloatField
+
+
 def _limit(available: FloatField, requested: FloatField) -> FloatField:
     ratio = np.ones_like(available)
     np.divide(available, requested, out=ratio, where=requested > available)
@@ -37,7 +44,7 @@ def _limit(available: FloatField, requested: FloatField) -> FloatField:
 
 
 class Reactor:
-    def __init__(self, config: ReactorConfig):
+    def __init__(self, config: ReactorConfig, *, initial_fields: InitialFields | None = None):
         self.config = config
         shape = (config.height, config.width)
         sequence = np.random.SeedSequence(config.seed)
@@ -69,6 +76,24 @@ class Reactor:
         self.tick = 0
         self.source = self.sink = 0.0
         self.component_names = tuple(component.name for component in config.components)
+        if initial_fields is not None:
+            if initial_fields.component_names != self.component_names:
+                raise ValueError("Initial state component names or order do not match the reactor")
+            for field, expected in (
+                (initial_fields.quantities, self.quantities.shape),
+                (initial_fields.energy, shape),
+            ):
+                if (
+                    field.shape != expected
+                    or field.dtype != np.float64
+                    or not np.isfinite(field).all()
+                    or np.any(field < 0)
+                ):
+                    raise ValueError(
+                        "Initial state fields must match the grid and be finite float64"
+                    )
+            self.quantities = initial_fields.quantities.copy()
+            self.energy = initial_fields.energy.copy()
         self.basis = tuple(
             sorted({name for component in config.components for name, _ in component.composition})
         )
