@@ -1,0 +1,106 @@
+chemistry_config_version: 5
+components:
+  A:
+    composition:
+      a: 1
+    diffusion: 0
+    energy: 1
+    initial:
+    - 1
+    - 1
+    reservoir:
+      rate: 0.5
+      target: 1
+  M:
+    composition:
+      a: 1
+    diffusion: 0
+    energy: 1
+    initial:
+    - 0
+    - 0
+  U:
+    composition:
+      q: 1
+    diffusion: 0.04
+    energy: 1
+    initial:
+    - 8
+    - 8
+    reservoir:
+      rate: 0.005
+      target: 8
+  V:
+    composition:
+      q: 1
+    diffusion: 0.02
+    energy: 1
+    initial:
+    - 0
+    - 0
+    reservoir:
+      rate: 0.019
+      target: 0
+display:
+  components:
+    A:
+      label: Материал для сборки границы
+      unit: усл. ед. вещества
+    M:
+      description: Пятна ускоряют сборку, а в плотном ядре ускоряется разборка материала.
+      label: Граница вокруг пятен
+      unit: усл. ед. вещества
+    U:
+      label: Ресурс роста
+      unit: усл. ед. вещества
+    V:
+      label: Растущие пятна
+      unit: усл. ед. вещества
+energy:
+  decay: 0
+  diffusion: 0
+  initial:
+  - 0
+  - 0
+  source: 0
+reactions:
+  assemble:
+    kinetics: mass_action
+    products:
+      M: 1
+      V: 1
+    rate: 0.08
+    reactants:
+      A: 1
+      V: 1
+  convert:
+    kinetics: mass_action
+    products:
+      V: 3
+    rate: 0.00390625
+    reactants:
+      U: 1
+      V: 2
+  disassemble:
+    kinetics: mass_action
+    products:
+      A: 1
+      V: 3
+    rate: 0.8
+    reactants:
+      M: 1
+      V: 3
+  turnover:
+    products:
+      A: 1
+    rate: 0.03
+    reactants:
+      M: 1
+run:
+  snapshot_interval: 40
+  steps: 1600
+seed: 93103
+world:
+  boundary: closed
+  height: 72
+  width: 72

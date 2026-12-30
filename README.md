@@ -307,6 +307,18 @@ P — распределение маркера из начальной обла
 и собственный баланс ресурсов.
 [Отчёт, график и готовые начальные поля](experiments/m12_enclosure_transfer/evidence/REPORT.md)
 
+### Старт без готового пятна и геометрии подачи M13-1
+
+```powershell
+& .\.venv\Scripts\python.exe -m experiments.m13_start_conditions.reproduce --output runs/m13-start-conditions --jobs 6
+& .\.venv\Scripts\python.exe -m genesis view --run runs/m13-start-conditions/93101-fluctuations-uniform --control runs/m13-start-conditions/93101-scattered-uniform
+```
+
+Сравните слой V в начале и на тиках 80, 600 и 1600. В обоих
+прогонах исходная масса V одинакова, а подача однородна.
+Слой M показывает, как образуется материал границы.
+[Отчёт и графики](experiments/m13_start_conditions/evidence/REPORT.md)
+
 ### Агентный стенд
 
 Каталог результата должен отсутствовать: защита от перезаписи опытов. Код возврата

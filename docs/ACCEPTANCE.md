@@ -299,6 +299,18 @@
 - Критерии и метод выделения донорской области в
   `experiments/m12_enclosure_transfer/PROTOCOL.md`.
 
+## M13-1 Стартовые предпосылки
+
+- Полная матрица из пяти стартов и трёх профилей подачи проверяется
+  на трёх отложенных seed. Фиксируются одинаковые исходные бюджеты,
+  совпадение начальных полей между профилями и точный повтор.
+- Отдельно измеряются устойчивые пятна, замкнутые интерьеры, тики
+  появления и подтверждения, а также угасание V по порогу.
+  Положительный контроль с затравкой обязателен. Для остальных
+  режимов фиксируется наблюдаемый исход на заявленном горизонте.
+- Подробные критерии приведены в
+  `experiments/m13_start_conditions/PROTOCOL.md`.
+
 ## Команды
 
 ```bash
@@ -324,6 +336,7 @@ python -m experiments.m11_structures.verify --output runs/m11-structures-recheck
 python -m experiments.m12_bounded_spots.reproduce --output runs/m12-bounded-spots --jobs 3
 python -m experiments.m12_dividing_enclosures.reproduce --output runs/m12-dividing-enclosures --jobs 3
 python -m experiments.m12_enclosure_transfer.reproduce --output runs/m12-transfer --jobs 4
+python -m experiments.m13_start_conditions.reproduce --output runs/m13-start-conditions --jobs 6
 python -m genesis discover --plan configs/discovery_m10.yaml --output runs/discovery-m10 --jobs 4
 python -m experiments.s01_selection.reproduce --jobs 4 --output runs/selection
 python -m experiments.s01_selection.reproduce --replicate --jobs 4 --output runs/selection-replication
